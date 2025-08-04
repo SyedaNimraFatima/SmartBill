@@ -1,0 +1,3062 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
+            --primary-light: #c4b5fd;
+            --secondary-color: #64748b;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --hover-bg: #f1f5f9;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header img {
+            height: 30px;
+            margin-right: 12px;
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 16px 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 16px 0;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: var(--transition);
+            border-radius: 0 25px 25px 0;
+            margin: 2px 0;
+            margin-right: 16px;
+            font-weight: 500;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .user-info {
+            padding: 12px 20px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            width: calc(100% - 32px);
+            margin: 8px 16px;
+            padding: 10px;
+            background: none;
+            border: 1px solid white;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            transition: var(--transition);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background-color: white;
+            color: var(--primary-color);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 15px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(124, 58, 237, 0.15);
+        }
+
+        .header img {
+            height: 40px;
+            margin-right: 15px;
+        }
+
+        .header h2 {
+            font-size: 24px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .header .menu-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            min-width: 200px;
+            overflow: hidden;
+        }
+
+        .dropdown a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: var(--text-dark);
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+            font-size: 14px;
+            gap: 10px;
+        }
+
+        .dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown a:hover {
+            background-color: var(--hover-bg);
+            padding-left: 24px;
+            color: var(--primary-color);
+        }
+
+        .header-title {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 16px 28px;
+            color: white;
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0 0 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            margin: 0 0 24px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            min-width: 250px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 16px 12px 42px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+            transition: var(--transition);
+            background-color: white;
+            box-shadow: var(--card-shadow);
+        }
+
+        .search-bar input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .search-bar::before {
+            content: '\f002';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 600;
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .search-bar button {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 13px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);
+        }
+
+        .search-bar button:hover {
+            transform: translateY(-50%) translateY(-1px);
+            box-shadow: 0 4px 8px rgba(124, 58, 237, 0.25);
+        }
+
+        .filter-box, 
+        .add-button,
+        .sort-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+        }
+
+        .filter-box button,
+        .sort-box button, 
+        .add-button button {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.2);
+        }
+
+        .filter-box button:hover, 
+        .add-button button:hover,
+        .sort-box button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        }
+
+        .filter-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            min-width: 200px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .filter-dropdown ul {
+            list-style: none;
+            margin: 0;
+            padding: 8px 0;
+        }
+
+        .filter-dropdown li {
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-dropdown li:hover {
+            background-color: var(--hover-bg);
+            color: var(--primary-color);
+            padding-left: 24px;
+        }
+
+        .company-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 24px 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .company-table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: left;
+            padding: 16px 20px;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border: none;
+        }
+
+        .company-table th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .company-table th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .company-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-dark);
+            transition: var(--transition);
+        }
+
+        .company-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .company-table tr:nth-child(even) {
+            background-color: var(--bg-light);
+        }
+
+        .company-table tr:hover {
+            background-color: rgba(124, 58, 237, 0.04);
+        }
+
+        .company-table tr:hover td {
+            transform: translateX(2px);
+        }
+
+        /* Buttons */
+        .btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.75rem 1.5rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            white-space: nowrap;
+            vertical-align: middle;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 0.625rem;
+            overflow: hidden;
+            transform: translateZ(0);
+        }
+
+        /* Primary Button */
+        .btn-primary {
+            color: white;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            box-shadow: 0 4px 6px -1px rgba(124, 58, 237, 0.2), 0 2px 4px -1px rgba(124, 58, 237, 0.1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px) translateZ(0);
+            box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3), 0 4px 6px -2px rgba(124, 58, 237, 0.15);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0) translateZ(0);
+            box-shadow: 0 1px 3px 0 rgba(124, 58, 237, 0.2), 0 1px 2px 0 rgba(124, 58, 237, 0.1);
+        }
+
+        /* Outline Button */
+        .btn-outline-primary {
+            color: var(--primary-color);
+            background-color: transparent;
+            border: 1.5px solid var(--primary-color);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .btn-outline-primary:hover {
+            color: white;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+
+        /* Danger Button */
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #b91c1c 100%);
+            color: white;
+            border: none;
+            transition: var(--transition);
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #b91c1c 0%, var(--danger-color) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-danger:hover {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+        }
+
+        /* Warning Button */
+        .btn-warning {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            transition: var(--transition);
+        }
+        
+        .btn-warning:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .btn-warning:hover {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: white;
+        }
+
+        /* Info Button */
+        .btn-info {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #0891b2 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-info:hover {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            color: white;
+        }
+
+        /* Outline Buttons */
+        .btn-outline-primary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-outline-primary:hover {
+            background: rgba(124, 58, 237, 0.1);
+            color: var(--primary-dark);
+            border-color: var(--primary-dark);
+        }
+
+        /* Icon Buttons */
+        .btn-icon {
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Button Groups */
+        .btn-group {
+            display: inline-flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-group .btn {
+            border-radius: 0;
+            margin: 0;
+            box-shadow: none;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-group .btn:first-child {
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+        }
+
+        .btn-group .btn:last-child {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border-right: none;
+        }
+
+        .btn-group .btn:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            display: block;
+            width: 100%;
+            padding: 0.625rem 1rem;
+            font-size: 0.9375rem;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--text-dark);
+            background-color: white;
+            background-clip: padding-box;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        /* Form Select */
+        .form-select {
+            display: block;
+            width: 100%;
+            padding: 0.625rem 2.25rem 0.625rem 1rem;
+            font-size: 0.9375rem;
+            font-weight: 400;
+            line-height: 1.5;
+            color: var(--text-dark);
+            background-color: white;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 16px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            appearance: none;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-select:focus {
+            border-color: var(--primary-color);
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        /* Form Check */
+        .form-check {
+            display: flex;
+            align-items: center;
+            min-height: 1.5rem;
+            padding-left: 1.5em;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-check-input {
+            float: left;
+            margin-left: -1.5em;
+            width: 1.2em;
+            height: 1.2em;
+            margin-top: 0.15em;
+            vertical-align: top;
+            background-color: white;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: contain;
+            border: 1px solid var(--border-color);
+            appearance: none;
+            color-adjust: exact;
+            border-radius: 0.25em;
+            transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+
+        .form-check-input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10l3 3l6-6'/%3e%3c/svg%3e");
+        }
+
+        .form-check-input:focus {
+            border-color: var(--primary-light);
+            outline: 0;
+            box-shadow: 0 0 0 0.25rem rgba(124, 58, 237, 0.25);
+        }
+
+        .form-check-label {
+            color: var(--text-dark);
+            font-size: 0.9375rem;
+            cursor: pointer;
+        }
+
+        /* Pagination Styles */
+        .pagination-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 32px 0;
+            padding: 16px 0;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            gap: 6px;
+        }
+
+        .pagination li {
+            margin: 0;
+            padding: 0;
+        }
+
+        .pagination a,
+        .pagination span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 36px;
+            height: 36px;
+            padding: 0 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dark);
+            text-decoration: none;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: white;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .pagination a:hover:not(.disabled) {
+            background-color: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15);
+        }
+
+        .pagination .active a,
+        .pagination .active span {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(124, 58, 237, 0.2);
+            cursor: default;
+        }
+
+        .pagination .disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .pagination .break-me {
+            pointer-events: none;
+            border: none;
+            background: none;
+            font-size: 18px;
+            color: var(--text-light);
+        }
+
+        /* Page size selector */
+        .page-size-selector {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .page-size-selector label {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 500;
+        }
+
+        .page-size-selector select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background-color: white;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .page-size-selector select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+        }
+
+        .page-size-selector select:hover {
+            border-color: var(--primary-light);
+        }
+
+        /* Responsive pagination */
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1050;
+            overflow-y: auto;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .modal .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .modal .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .modal .modal-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+        
+        .modal .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        
+        .modal .close:hover,
+        .modal .close:focus {
+            color: #333;
+            text-decoration: none;
+        }
+        
+        .modal-content {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 600px;
+            margin: 1.75rem auto;
+            position: relative;
+            border: 1px solid var(--border-color);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+        }
+        
+        .modal.show .modal-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            background-color: var(--bg-light);
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            opacity: 0.8;
+            cursor: pointer;
+            transition: opacity 0.2s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+        
+        .close:hover {
+            opacity: 1;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Form Elements in Modals */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            font-size: 0.9375rem;
+            line-height: 1.5;
+            color: var(--text-dark);
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.25);
+            outline: 0;
+        }
+        
+        /* Button Styles for Modals */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.5rem 1rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            line-height: 1.5;
+            text-align: center;
+            text-decoration: none;
+            white-space: nowrap;
+            vertical-align: middle;
+            cursor: pointer;
+            user-select: none;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 5px rgba(124, 58, 237, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 3px rgba(124, 58, 237, 0.4);
+        }
+        
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        
+        @media (max-width: 768px) {
+            .pagination-container {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            
+            .pagination-info,
+            .page-size-selector {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .pagination {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: var(--primary-color);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;  
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            background-color: var(--primary-color);
+        }
+
+        .sidebar-header img {
+            height: 30px;
+            margin-right: 10px;
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 24px;
+        }
+
+        /* New Footer Styles */
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 15px 0;
+            background-color: var(--primary-color);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 0;
+        }
+
+        .nav-menu a {
+            display: block;
+            padding: 10px 20px;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .nav-menu a.active {
+            background-color: var(--primary-color);
+        }
+
+        .nav-menu i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .user-info {
+            padding: 10px 20px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px;
+            background: none;
+            border: 1px solid white;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .logout-btn:hover {
+            background-color: white;
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: #fff;
+        }
+
+        .modal .form-group {
+    margin-bottom: 15px;
+}
+
+.modal .form-control {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.modal .button-group {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+    /* Pagination Styling */
+    .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Items Per Page Styling */
+        .pagination-controls label {
+            color: #333;
+            font-size: 14px;
+            margin-right: 10px;
+            font-weight: 500;
+        }
+
+        .pagination-controls select {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #333;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        .pagination-controls select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+
+        .pagination li {
+            margin: 0 3px;
+        }
+
+        .pagination a {
+            text-decoration: none;
+            color: var(--primary-color);
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            font-size: 14px;
+            background-color: white;
+        }
+
+        .pagination a:hover,
+        .pagination a:focus,
+        .pagination .active span {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--primary-color);
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .pagination .btn-primary {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+        }
+
+        .pagination span:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        /*Bulk Companies Data CSS*/
+/*--------------------- MODAL STYLING ---------------------*/
+      .modal {
+          display: none; /* Keep the modal hidden until triggered */
+          position: fixed;
+          z-index: 9999;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          overflow: auto;
+          background-color: rgba(15, 23, 42, 0.7);
+          backdrop-filter: blur(8px);
+          opacity: 0;
+          transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* Show modal with fade-in effect */
+      .modal.show {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          opacity: 1;
+      }
+
+      /* Modal Content/Box */
+      .modal-content {
+          background-color: white;
+          margin: 2rem;
+          padding: 0;
+          border: none;
+          width: 90%;
+          max-width: 600px;
+          border-radius: 12px;
+          box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+          transform: translateY(20px);
+          opacity: 0;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          overflow: hidden;
+      }
+
+      /* Show modal content with slide-up effect */
+      .modal.show .modal-content {
+          transform: translateY(0);
+          opacity: 1;
+      }
+
+      /* Modal Header */
+      .modal-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: 1.25rem 1.5rem;
+          border-bottom: 1px solid var(--border-color);
+          background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+      }
+
+      .modal-title {
+          margin: 0;
+          font-size: 1.25rem;
+          font-weight: 600;
+          color: white;
+          letter-spacing: -0.01em;
+      }
+
+      /* Close Button */
+      .close {
+          color: rgba(255, 255, 255, 0.8);
+          font-size: 1.75rem;
+          font-weight: 400;
+          line-height: 1;
+          text-shadow: none;
+          opacity: 0.8;
+          background: rgba(255, 255, 255, 0.1);
+          border: none;
+          width: 32px;
+          height: 32px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          transition: all 0.2s ease;
+      }
+
+      .close:hover,
+      .close:focus {
+          color: white;
+          opacity: 1;
+          background: rgba(255, 255, 255, 0.2);
+          transform: rotate(90deg);
+      }
+
+      /* Modal Body */
+      .modal-body {
+          padding: 20px 0;
+
+.modal-body input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+/* Modal Footer */
+.modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-light);
+}
+
+/* Progress Bar */
+.progress {
+    height: 20px;
+    background-color: #f3f3f3;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+          background-color: #f3f3f3;
+          border-radius: 8px;
+          overflow: hidden;
+          margin-top: 10px;
+      }
+
+      .progress-bar {
+          height: 100%;
+          background-color: var(--primary-color);
+          color: white;
+          text-align: center;
+          line-height: 20px;
+          font-size: 14px;
+          transition: width 0.4s ease;
+      }
+
+      /* Upload Status Message */
+      #uploadStatus {
+          margin-top: 10px;
+          font-size: 14px;
+          padding: 10px;
+          border-radius: 6px;
+          display: none;
+      }
+
+      /* Button Styling */
+      .btn-primary, .btn-secondary {
+          padding: 10px 18px;
+          border-radius: 6px;
+          font-size: 14px;
+          font-weight: bold;
+          cursor: pointer;
+          transition: all 0.3s ease;
+      }
+
+      .btn-primary {
+          background-color: var(--primary-color);
+          color: white;
+          border: none;
+      }
+
+      .btn-primary:hover {
+          background-color: var(--primary-color);
+          transform: scale(1.05);
+      }
+
+      .btn-secondary {
+          background-color: #6c757d;
+          color: white;
+          border: none;
+      }
+
+      .btn-secondary:hover {
+          background-color: #5a6268;
+          transform: scale(1.05);
+      }
+
+      /* Error Report Button */
+      #downloadErrorReportBtn {
+          display: none;
+          background-color: var(--danger-color);
+          color: white;
+          border: none;
+          padding: 8px 14px;
+          border-radius: 6px;
+          margin-top: 10px;
+          font-size: 14px;
+          cursor: pointer;
+          transition: background-color 0.3s ease;
+      }
+
+      #downloadErrorReportBtn:hover {
+          background-color: var(--danger-color);
+      }
+
+      /* Animation */
+      @keyframes fadeIn {
+          from { opacity: 0; transform: scale(0.9); }
+          to { opacity: 1; transform: scale(1); }
+      }
+
+      /*ADD BRANCH CSS*/
+      /* Modal Overlay: Ensure prominent background */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Modal Content: Ensure visibility and padding */
+.modal-content {
+    border-radius: 10px;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+    animation: slideIn 0.3s ease-in-out;
+}
+
+/* Modal Slide-In Animation */
+@keyframes slideIn {
+    from { transform: translateY(-30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+/* Form Spacing */
+.modal-body .form-label {
+    font-weight: bold;
+}
+
+.modal-body .form-control {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+
+/* Alert Message Styling */
+#branchFormMessage {
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+}
+
+/* Ensure modal appears above the backdrop */
+.modal-backdrop {
+    z-index: 1040 !important;
+    background-color: rgba(0, 0, 0, 0.7); /* Darker backdrop */
+}
+
+.modal {
+    z-index: 1050 !important; /* Ensure modal is above the backdrop */
+    overflow-y: auto;
+}
+
+/* Ensure form fields are clickable */
+.modal-content {
+    z-index: 1055;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
+    animation: fadeIn 0.3s ease;
+}
+
+/* Modal Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Ensure fields are properly styled */
+.modal-body input.form-control {
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background-color: #fff;
+}
+
+/* Alert Box Styling */
+#branchFormMessage {
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+/*ADD BRANCH SEARCH BAR*/
+/* Search Bar Styling */
+#branchSearch {
+    margin-bottom: 10px;
+}
+
+/* Table Styling */
+.table th, .table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.875rem;
+}
+
+/*NEXT TAB*/
+/* Table Styling */
+.table th, .table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Container Styling */
+.container {
+    max-width: 95%;
+    margin: auto;
+}
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'Images/Logo.png' %}" alt="SmartBill Logo">
+            <span>SmartBill</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+            <a href="{% url 'voucher' %}" class="{% if request.resolver_match.url_name == 'voucher' %}active{% endif %}">
+                <i class="fas fa-file-alt"></i>
+                Voucher
+            </a>
+            <a href="{% url 'invoice_index_view' %}" class="{% if request.resolver_match.url_name == 'invoice_index_view' %}active{% endif %}">
+                <i class="fas fa-file-invoice"></i>
+                PDF Generation
+            </a>
+            <a href="{% url 'insights' %}"
+            class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}">
+             <i class="fas fa-chart-bar"></i>
+             Insights
+            </a>
+            <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                <i class="fas fa-cogs"></i>
+                Settings
+            </a>
+
+        <div class="sidebar-footer">
+            <nav class="nav-menu">
+                <a href="{% url 'logout_view' %}" class="{% if request.resolver_match.url_name == 'logout_view' %}active{% endif %}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </nav>
+            {% if authenticated_user %}
+            <div class="user-info">{{ authenticated_user }}</div>
+            {% else %}
+            <div class="user-info">No user logged in</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div id="alertBox" class="alert" style="display: none;" role="alert"></div>
+
+        <div class="header-title">Manage Companies</div>
+
+        <div class="header-actions">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search Companies..."
+                       value="{{ search_query }}" onkeyup="debouncedSearchCompanies(event)">
+                <button onclick="clearSearch()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+
+        <div class="filter-box">
+                <button id="filterToggle">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+                <div id="filterDropdown" class="filter-dropdown">
+                    <ul>
+                        <li onclick="applyFilter('company_name')">Company Name</li>
+                        <li onclick="applyFilter('company_code')">Company Code</li>
+                        <li onclick="applyFilter('account_number')">Account Number</li>
+                        <li onclick="applyFilter('rate')">Rate</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sort-box">
+                <button id="sortToggle">
+                    <i class="fas fa-sort"></i> Sort
+                </button>
+            </div>
+
+            <div class="add-button">
+                <button class="btn btn-primary" onclick="showForm('add')">
+                    <i class="fas fa-plus me-2"></i>Add Company
+                </button>
+            </div>
+
+            <div class="add-button">
+                <button type="button" class="btn btn-primary" onclick="openAddBranchModal()">
+                    Add New Branch
+                </button>
+            </div>
+
+<!-- Add Branch Modal -->
+<div class="modal fade" id="addBranchModal" tabindex="-1" aria-labelledby="addBranchModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addBranchModalLabel">Add New Branch</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <!-- Add Branch Form -->
+                <form id="addBranchForm">
+                    <div class="mb-3">
+                        <label for="branchcode" class="form-label">Branch Code</label>
+                        <input type="text" class="form-control" id="branchcode" name="branchcode" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="branchname" class="form-label">Branch Name</label>
+                        <input type="text" class="form-control" id="branchname" name="branchname" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="region" class="form-label">Region</label>
+                        <input type="text" class="form-control" id="region" name="region" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="province" class="form-label">Province</label>
+                        <input type="text" class="form-control" id="province" name="province" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="commission_rate" class="form-label">Commission Rate (%)</label>
+                        <input type="number" class="form-control" id="commission_rate" name="commission_rate" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="fed_rates" class="form-label">FED Rates</label>
+                        <input type="text" class="form-control" id="fed_rates" name="fed_rates" required>
+                    </div>
+
+                    <div id="branchFormMessage" class="alert d-none"></div>
+
+                <div class="d-flex justify-content-end mb-3">
+                    <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" onclick="openBranchTable()">View Branches</button>
+                    <button type="submit" class="btn btn-success">Add Branch</button>
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+            <div class="bulk-import">
+              <button class="btn btn-primary" onclick="openModal()">
+                  <i class="fas fa-file-import me-2"></i>Bulk Import
+              </button>
+            </div>
+
+          <!-- Bulk Import Modal -->
+          <div id="uploadModal" class="modal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+                        <h5 class="modal-title">Bulk Import Companies</h5>
+                        <button type="button" class="btn-close" aria-label="Close" onclick="closeModal()"></button>
+                    </div>
+
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+                        <form id="bulkImportForm" enctype="multipart/form-data" method="post" action="{% url 'bulk_import_companies' %}">
+                            {% csrf_token %}
+
+                            <!-- File Upload Field -->
+                            <div class="mb-3">
+                                <label for="fileUpload" class="form-label">Upload Excel File (.xlsx)</label>
+                                <input type="file" id="fileUpload" name="file" accept=".xlsx, .xls" required class="form-control">
+                            </div>
+
+                            <!-- Progress Bar -->
+                            <div class="progress" id="uploadProgress" style="display: none;">
+                                <div class="progress-bar" role="progressbar" style="width: 0%;" id="progressBar">0%</div>
+                            </div>
+
+                            <!-- Status Message -->
+                            <div class="mt-3" id="uploadStatus" style="display: none;"></div>
+                        </form>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary" id="submitUpload">Upload</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    </div>
+                </div>
+            </div>
+          </div>
+        </div>
+
+        <table class="company-table">
+            <thead>
+                <tr>
+                    <th>Company Name</th>
+                    <th>Company Code</th>
+                    <th>Address</th>
+                    <th>Branch Code</th>
+                    <th>Debit</th>
+                    <th>Credit</th>
+                    <th>GBP A/C</th>
+                    <th>Rate</th>
+                    <th>Product</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for company in companies %}
+                <tr>
+                    <td>{{ company.company_name }}</td>
+                    <td>{{ company.company_code }}</td>
+                    <td>
+                        {{ company.address_line_1 }}<br>
+                        {{ company.address_line_2 }}
+                    </td>
+                    <td>{{ company.branch_code }}</td>
+                    <td>{{ company.debit_ac_no }}</td>
+                    <td>{{ company.credit_ac_no }}</td>
+                    <td>{{ company.pkr_ac_no }}</td>
+                    <td>{{ company.rate }}</td>
+                    <td>{{ company.products }}</td>
+                    <td>
+                        <button
+                        class="btn-warning btn-sm"
+                        onclick='showForm("update", `{
+                            "company_name": "{{ company.company_name|escapejs }}",
+                            "company_code": "{{ company.company_code|escapejs }}",
+                            "address_line_1": "{{ company.address_line_1|escapejs }}",
+                            "address_line_2": "{{ company.address_line_2|escapejs }}",
+                            "branch_code": "{{ company.branch_code|escapejs }}",
+                            "debit_ac_no": "{{ company.debit_ac_no|escapejs }}",
+                            "credit_ac_no": "{{ company.credit_ac_no|escapejs }}",
+                            "pkr_ac_no": "{{ company.pkr_ac_no|escapejs }}",
+                            "rate": "{{ company.rate|escapejs }}",
+                            "fixed_or_not_fixed": "{{ company.fixed_or_not_fixed|escapejs }}",
+                            "products": "{{ company.products|escapejs }}"
+                        }`)'>
+                        Update
+                    </button>
+                      <form action="{% url 'delete_company' %}" method="POST" style="display:inline;">
+                        {% csrf_token %}
+                        <input type="hidden" name="co_code" value="{{ company.company_code }}">
+                        <input type="hidden" name="products" value="{{ company.products }}">
+                        <input type="hidden" name="fixed_or_not_fixed" value="{{ company.fixed_or_not_fixed }}">
+                        <input type="hidden" name="rate_type" value="{{ company.rate_type }}">
+                        <button type="submit" class="btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')">Delete</button>
+                    </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+<!-- Add Company Modal Form -->
+<div id="formAdd" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Add New Company</h2>
+      <span class="close" onclick="showForm()">&times;</span>
+    </div>
+    <form id="addCompanyForm" method="POST" action="{% url 'add_company' %}">
+      {% csrf_token %}
+
+      <!-- Basic Company Info -->
+      <div class="form-group">
+        <label for="add_company_name">Company Name</label>
+        <input type="text" id="add_company_name" name="company_name" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_company_code">Company Code</label>
+        <input type="text" id="add_company_code" name="company_code" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_address_line_1">Address Line 1</label>
+        <input type="text" id="add_address_line_1" name="address_line_1" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_address_line_2">Address Line 2</label>
+        <input type="text" id="add_address_line_2" name="address_line_2" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_branch_code">Branch Code</label>
+        <input type="text" id="add_branch_code" name="branch_code" required class="form-control">
+      </div>
+            <!-- Products -->
+            <div class="form-group">
+              <label for="add_products">Products</label>
+              <input type="text" id="add_products" name="products" required class="form-control">
+            </div>
+      <div class="form-group">
+        <label for="add_debit_account_number">Debit Account</label>
+        <input type="text" id="add_debit_account_number" name="debit_account_number" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_credit_account_number">Credit Account</label>
+        <input type="text" id="add_credit_account_number" name="credit_account_number" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="add_pkr_account_number">GBP Account</label>
+        <input type="text" id="add_pkr_account_number" name="pkr_account_number" required class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label>Rate Structure</label>
+        <div>
+          <!-- fixed_or_not_fixed -->
+          <label>
+            <input type="radio" name="fixed_or_not_fixed" value="not_fixed"
+                   onclick="toggleRateFields('not_fixed')" required> Fixed
+          </label>
+          <label>
+            <input type="radio" name="fixed_or_not_fixed" value="fixed"
+                   onclick="toggleRateFields('fixed')"> Not Fixed
+          </label>
+        </div>
+      </div>
+
+      <!-- Not Fixed Rate Fields -->
+      <div id="notFixedRateFields" style="display: none;">
+        <div class="form-group">
+          <label for="dynamic_rate">Rate (GBP per Transaction)</label>
+          <input type="number" step="0.01" id="dynamic_rate"
+                 name="dynamic_rate" class="form-control">
+        </div>
+      </div>
+
+      <!-- Fixed Rate Options -->
+      <div id="fixedRateOptions" style="display: none;">
+        <!-- Sub-Type: rate_type -->
+        <div>
+          <label>
+            <input type="radio" name="rate_type" value="per_transaction_or_percentage"
+                   onclick="toggleFixedRateFields('per_transaction_or_percentage')">
+            Per Transaction OR Percentage
+          </label>
+          <label>
+            <input type="radio" name="rate_type" value="throughput_conditions"
+                   onclick="toggleFixedRateFields('throughput_conditions')">
+            Throughput Conditions
+          </label>
+        </div>
+
+        <!-- 1) Per Transaction OR Percentage Fields -->
+        <div id="ratePerTransactionFields" style="display: none;">
+          <div class="form-group">
+            <label for="charges_per_transaction">Charges per Transaction</label>
+            <input type="number" step="0.01" id="charges_per_transaction"
+                   name="charges_per_transaction" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="charges_percentage">Charges in Percentage
+              (of Total Transaction Amount)</label>
+            <input type="number" step="0.01" id="charges_percentage"
+                   name="charges_percentage" class="form-control">
+          </div>
+        </div>
+
+        <!-- 2) Throughput Conditions Fields -->
+        <div id="totalThroughputFields" style="display: none;">
+
+          <!-- Condition 1 -->
+          <div class="form-group">
+            <label for="condition_1_operator">Condition 1 Operator</label>
+            <select name="condition_1_operator" id="condition_1_operator" class="form-control">
+              <option value="<=">&le;</option>
+              <option value=">">&gt;</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="condition_1_amount">Condition 1 Amount (Threshold)</label>
+            <input type="number" step="0.01" id="condition_1_amount"
+                   name="condition_1_amount" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="condition_1_charge">Condition 1 Charge (GBP)</label>
+            <input type="number" step="0.01" id="condition_1_charge"
+                   name="condition_1_charge" class="form-control">
+          </div>
+
+          <!-- Condition 2 -->
+          <div class="form-group">
+            <label for="condition_2_operator">Condition 2 Operator</label>
+            <select name="condition_2_operator" id="condition_2_operator" class="form-control">
+              <option value="<=">&le;</option>
+              <option value=">">&gt;</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="condition_2_amount">Condition 2 Amount (Threshold)</label>
+            <input type="number" step="0.01" id="condition_2_amount"
+                   name="condition_2_amount" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="condition_2_charge">Condition 2 Charge (GBP)</label>
+            <input type="number" step="0.01" id="condition_2_charge"
+                   name="condition_2_charge" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <div class="button-group">
+        <button type="submit" class="btn btn-primary">Add Company</button>
+        <button type="button" onclick="hideForm('formAdd')" class="btn btn-secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Update Company Modal Form -->
+<div id="formUpdate" class="modal">
+  <div class="modal-content">
+    <h2>Update Company</h2>
+    <form id="updateCompanyForm" method="POST" action="{% url 'update_company' %}">
+      {% csrf_token %}
+
+      <!-- Basic Fields -->
+      <div class="form-group">
+        <label for="update_company_name">Company Name</label>
+        <input type="text" id="update_company_name" name="company_name" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_company_code">Company Code</label>
+        <input type="text" id="update_company_code" name="company_code" readonly class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_address_line_1">Address Line 1</label>
+        <input type="text" id="update_address_line_1" name="address_line_1" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_address_line_2">Address Line 2</label>
+        <input type="text" id="update_address_line_2" name="address_line_2" class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_branch_code">Branch Code</label>
+        <input type="text" id="update_branch_code" name="branch_code" required class="form-control">
+      </div>
+            <!-- Products -->
+            <div class="form-group">
+              <label for="update_products">Products</label>
+              <input type="text" id="update_products" name="products" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_debit_account_number">Debit Account</label>
+        <input type="text" id="update_debit_account_number" name="debit_account_number" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_credit_account_number">Credit Account</label>
+        <input type="text" id="update_credit_account_number" name="credit_account_number" required class="form-control">
+      </div>
+      <div class="form-group">
+        <label for="update_pkr_account_number">GBP Account</label>
+        <input type="text" id="update_pkr_account_number" name="pkr_account_number" required class="form-control">
+      </div>
+
+      <!-- Rate Structure -->
+      <div class="form-group">
+        <label>Rate Structure</label>
+        <div>
+          <!-- 'fixed_or_not_fixed' radio -->
+          <label>
+            <input type="radio" name="fixed_or_not_fixed" value="not_fixed"
+                   onclick="toggleUpdateRateFields('not_fixed')" required>
+            Fixed
+          </label>
+          <label>
+            <input type="radio" name="fixed_or_not_fixed" value="fixed"
+                   onclick="toggleUpdateRateFields('fixed')">
+                   Not Fixed
+          </label>
+        </div>
+      </div>
+
+      <!-- Not Fixed Rate Fields -->
+      <div id="updateNotFixedRateFields" style="display: none;">
+        <div class="form-group">
+          <label for="update_dynamic_rate">Dynamic Rate (GBP/transaction)</label>
+          <input type="number" step="0.01" id="update_dynamic_rate"
+                 name="dynamic_rate" class="form-control">
+        </div>
+      </div>
+
+      <!-- Fixed Rate Options -->
+      <div id="updateFixedRateOptions" style="display: none;">
+        <!-- 'rate_type' sub-radio -->
+        <div>
+          <label>
+            <input type="radio" name="rate_type" value="per_transaction_or_percentage"
+                   onclick="toggleUpdateFixedSubFields('per_transaction_or_percentage')">
+            Per Transaction OR Percentage
+          </label>
+          <label>
+            <input type="radio" name="rate_type" value="throughput_conditions"
+                   onclick="toggleUpdateFixedSubFields('throughput_conditions')">
+            Throughput Conditions
+          </label>
+        </div>
+
+        <!-- 1) Per Transaction OR Percentage -->
+        <div id="updateRatePerTransactionFields" style="display: none;">
+          <div class="form-group">
+            <label for="update_charges_per_transaction">Charges per Transaction</label>
+            <input type="number" step="0.01" id="update_charges_per_transaction"
+                   name="charges_per_transaction" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="update_charges_percentage">Charges Percentage (%)</label>
+            <input type="number" step="0.01" id="update_charges_percentage"
+                   name="charges_percentage" class="form-control">
+          </div>
+        </div>
+
+        <!-- 2) Throughput Conditions -->
+        <div id="updateTotalThroughputFields" style="display: none;">
+          <!-- Condition 1 -->
+          <div class="form-group">
+            <label for="update_condition_1_operator">Condition 1 Operator</label>
+            <select name="condition_1_operator" id="update_condition_1_operator" class="form-control">
+              <option value="<=">&le;</option>
+              <option value=">">&gt;</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="update_condition_1_amount">Condition 1 Amount</label>
+            <input type="number" step="0.01" id="update_condition_1_amount"
+                   name="condition_1_amount" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="update_condition_1_charge">Condition 1 Charge (GBP)</label>
+            <input type="number" step="0.01" id="update_condition_1_charge"
+                   name="condition_1_charge" class="form-control">
+          </div>
+
+          <!-- Condition 2 -->
+          <div class="form-group">
+            <label for="update_condition_2_operator">Condition 2 Operator</label>
+            <select name="condition_2_operator" id="update_condition_2_operator" class="form-control">
+              <option value="<=">&le;</option>
+              <option value=">">&gt;</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="update_condition_2_amount">Condition 2 Amount</label>
+            <input type="number" step="0.01" id="update_condition_2_amount"
+                   name="condition_2_amount" class="form-control">
+          </div>
+          <div class="form-group">
+            <label for="update_condition_2_charge">Condition 2 Charge (GBP)</label>
+            <input type="number" step="0.01" id="update_condition_2_charge"
+                   name="condition_2_charge" class="form-control">
+          </div>
+        </div>
+      </div>
+      <div class="button-group">
+        <button type="submit" class="btn btn-primary">Update Company</button>
+        <button type="button" onclick="hideForm('formUpdate')" class="btn btn-secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="pagination-controls">
+  <div>
+      <label for="pageSize">Items per page:</label>
+      <select id="pageSize" onchange="changePageSize(this.value)">
+          <option value="15" {% if page_size == 15 %}selected{% endif %}>15</option>
+          <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
+          <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+          <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+      </select>
+  </div>
+
+  <div class="pagination">
+    {% if companies %}
+        {% if page_number > 1 %}
+            <li>
+                <a href="?page=1&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                    First
+                </a>
+            </li>
+            <li>
+                <a href="?page={{ page_number|add:'-1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                    Previous
+                </a>
+            </li>
+        {% endif %}
+
+        <!-- Page Numbers -->
+        {% with ''|center:total_pages as range %}
+            {% for _ in range %}
+                {% with forloop.counter as page_num %}
+                    {% if page_num == page_number %}
+                        <li class="active">
+                            <span class="btn btn-primary">{{ page_num }}</span>
+                        </li>
+                    {% elif page_num > page_number|add:'-3' and page_num < page_number|add:'3' %}
+                        <li>
+                            <a href="?page={{ page_num }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endwith %}
+            {% endfor %}
+        {% endwith %}
+
+        {% if page_number < total_pages %}
+            <li>
+                <a href="?page={{ page_number|add:'1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                    Next
+                </a>
+            </li>
+            <li>
+                <a href="?page={{ total_pages }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                    Last
+                </a>
+            </li>
+        {% endif %}
+    {% endif %}
+
+    <!-- Error Modal -->
+<div id="errorModal" class="modal fade" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="errorModalLabel">Error</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="errorModalBody">
+                <!-- Error message will be inserted dynamically here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+</div>
+</div>
+
+    <script type="application/json" id="company_data">{{ company|safe|escapejs }}</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" ></script>
+    <script>
+        // Rate Toggle
+       // Toggle between Fixed and Not Fixed
+       function toggleRateFields(type) {
+    const fixedFields = document.querySelectorAll('#ratePerTransactionFields input, #totalThroughputFields input, #totalThroughputFields select');
+    const dynamicRateField = document.getElementById('dynamic_rate');
+
+    if (type === 'fixed') {
+        // Show fixed rate options and enable inputs
+        document.getElementById('fixedRateOptions').style.display = 'block';
+        document.getElementById('notFixedRateFields').style.display = 'none';
+        dynamicRateField.disabled = true;
+
+        fixedFields.forEach(field => {
+            field.disabled = false;  // Ensure fixed fields are enabled
+        });
+    } else if (type === 'not_fixed') {
+        // Show dynamic rate option and enable it
+        document.getElementById('notFixedRateFields').style.display = 'block';
+        document.getElementById('fixedRateOptions').style.display = 'none';
+        dynamicRateField.disabled = false;
+
+        fixedFields.forEach(field => {
+            field.disabled = true;  // Disable all irrelevant fixed fields
+        });
+    }
+}
+
+  // Toggle among the sub-types for fixed rates
+  function toggleFixedRateFields(subType) {
+    const perTransactionFields = document.querySelectorAll('#ratePerTransactionFields input');
+    const throughputFields = document.querySelectorAll('#totalThroughputFields input, #totalThroughputFields select');
+
+    if (subType === 'per_transaction_or_percentage') {
+        document.getElementById('ratePerTransactionFields').style.display = 'block';
+        document.getElementById('totalThroughputFields').style.display = 'none';
+
+        // Enable per transaction fields and disable throughput fields
+        perTransactionFields.forEach(field => field.disabled = false);
+        throughputFields.forEach(field => field.disabled = true);
+    } else if (subType === 'throughput_conditions') {
+        document.getElementById('ratePerTransactionFields').style.display = 'none';
+        document.getElementById('totalThroughputFields').style.display = 'block';
+
+        // Enable throughput fields and disable per transaction fields
+        throughputFields.forEach(field => field.disabled = false);
+        perTransactionFields.forEach(field => field.disabled = true);
+    }
+}
+
+  // Utility to clear form if needed
+  function clearAddForm() {
+    document.getElementById('addCompanyForm').reset();
+    toggleRateFields(''); // Hide all sub-fields
+  }
+
+// ✅ Show Form (Add or Update)
+function parseRateString(rateString) {
+    // Check if rate contains transaction and percentage info (fixed rate per transaction)
+    if (rateString.includes('Rs./transaction') && rateString.includes('% of total')) {
+        const matches = rateString.match(/(\d+(?:\.\d+)?)\s*Rs\.\/transaction\s*&\s*(\d+(?:\.\d+)?)\s*%/);
+        if (matches) {
+            return {
+                rate_type: 'fixed',
+                fixed_rate_type: 'per_transaction',
+                charges_per_transaction: matches[1],
+                charges_percentage: matches[2],
+            };
+        }
+    }
+    // Check if rate contains throughput conditions
+    else if (rateString.includes('Rs./transaction') && rateString.includes('&')) {
+        const matches = rateString.match(/(\d+(?:\.\d+)?)\s*Rs\.\/transaction\s*([<>=]+)\s*(\d+(?:\.\d+)?)\s*&\s*(\d+(?:\.\d+)?)\s*%/);
+        if (matches) {
+            return {
+                rate_type: 'fixed',
+                fixed_rate_type: 'throughput',
+                charges_per_transaction_throughput: matches[1],
+                condition: matches[2],
+                upto_amount: matches[3],
+                charges_percentage_second: matches[4],
+            };
+        }
+    }
+    // Fallback for unexpected formats (treat as not fixed)
+    else {
+        console.warn('Unrecognized rate format:', rateString);
+        return {
+            rate_type: 'not_fixed',
+            dynamic_rate: rateString || '',
+        };
+    }
+}
+
+// Search Clear Function
+function clearSearch() {
+    document.getElementById('searchInput').value = '';
+    const url = new URL(window.location.href);
+    url.searchParams.delete('search');
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+// Function to handle form submission
+function submitAddForm(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const formData = new FormData(form);
+    const data = Object.fromEntries(formData.entries());
+    
+    // Show loading state
+    const submitButton = form.querySelector('button[type="submit"]');
+    const originalButtonText = submitButton.innerHTML;
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': data['csrfmiddlewaretoken'],
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: new URLSearchParams(formData).toString(),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showAlert(data.message || 'Company added successfully!', 'success');
+            // Close the modal after a short delay
+            setTimeout(() => {
+                showForm(''); // Close all modals
+                window.location.reload();
+            }, 1500);
+        } else {
+            throw new Error(data.error || 'Failed to add company');
+        }
+    })
+    .catch(error => {
+        showErrorModal(error.message || 'An error occurred while saving the company.');
+        console.error('Error:', error);
+    })
+    .finally(() => {
+        // Reset button state
+        submitButton.disabled = false;
+        submitButton.innerHTML = originalButtonText;
+    });
+}
+
+// Attach the submit handler to the form
+document.addEventListener('DOMContentLoaded', function() {
+    const addForm = document.getElementById('addCompanyForm');
+    if (addForm) {
+        addForm.addEventListener('submit', submitAddForm);
+    }
+});
+
+// Enhanced alert function with better styling
+function showAlert(message, type) {
+    const alertBox = document.getElementById('alertBox');
+
+    // Create alert if it doesn't exist
+    if (!alertBox) {
+        const newAlertBox = document.createElement('div');
+        newAlertBox.id = 'alertBox';
+        newAlertBox.style.position = 'fixed';
+        newAlertBox.style.top = '20px';
+        newAlertBox.style.left = '50%';
+        newAlertBox.style.transform = 'translateX(-50%)';
+        newAlertBox.style.zIndex = '1000';
+        newAlertBox.style.minWidth = '300px';
+        newAlertBox.style.padding = '15px 20px';
+        newAlertBox.style.borderRadius = '4px';
+        newAlertBox.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+        document.body.appendChild(newAlertBox);
+    }
+
+    const alert = document.getElementById('alertBox');
+    alert.style.display = 'block';
+
+    // Set alert styling based on type
+    switch(type) {
+        case 'danger':
+            alert.style.backgroundColor = '#f8d7da';
+            alert.style.color = '#721c24';
+            alert.style.border = '1px solid #f5c6cb';
+            break;
+        case 'success':
+            alert.style.backgroundColor = '#d4edda';
+            alert.style.color = '#155724';
+            alert.style.border = '1px solid #c3e6cb';
+            break;
+        default:
+            alert.style.backgroundColor = '#fff3cd';
+            alert.style.color = '#856404';
+            alert.style.border = '1px solid #ffeeba';
+    }
+
+    alert.textContent = message;
+
+    // Auto-hide after 5 seconds
+    setTimeout(() => {
+        alert.style.display = 'none';
+    }, 5000);
+}
+
+// Filter Dropdown
+let currentFilter = 'company_name';
+const filterDropdown = document.getElementById('filterDropdown');
+const filterToggle = document.getElementById('filterToggle');
+
+// Toggle filter dropdown
+filterToggle.addEventListener('click', (event) => {
+    event.stopPropagation(); // Prevent event bubbling
+    filterDropdown.style.display = filterDropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+// Hide dropdown on clicking outside
+document.addEventListener('click', (event) => {
+    if (!filterToggle.contains(event.target) && !filterDropdown.contains(event.target)) {
+        filterDropdown.style.display = 'none';
+    }
+});
+
+// Apply Filter Function
+function applyFilter(filterType) {
+    currentFilter = filterType;
+    const url = new URL(window.location.href);
+    url.searchParams.set('filter', filterType);
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+//Update Company
+document.getElementById('updateCompanyForm').addEventListener('submit', function (event) {
+  event.preventDefault();
+
+  const form = event.target;
+  const formData = new FormData(form);
+
+  // Convert FormData to plain object
+  const data = Object.fromEntries(formData.entries());
+
+  // Send AJAX POST to update endpoint
+  fetch("{% url 'update_company' %}", {
+    method: 'POST',
+    headers: {
+      'X-CSRFToken': data['csrfmiddlewaretoken'],
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+    .then(response => response.json())
+    .then(result => {
+      if (result.error) {
+        alert(result.error);
+      } else {
+        alert(result.message);
+        window.location.reload();
+      }
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+//Search
+let debounceTimer;
+function debouncedSearchCompanies(event) {
+    const searchQuery = document.getElementById('searchInput').value.trim();
+
+    // Trigger search immediately if the user presses Enter
+    if (event.key === 'Enter') {
+        searchCompanies(searchQuery);
+        return;
+    }
+
+    // Debounce logic: Delay search execution while typing
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => searchCompanies(searchQuery), 800);
+}
+
+function searchCompanies(query) {
+    const url = new URL(window.location.href);
+
+    // Update the URL only if the query changes
+    if (url.searchParams.get('search') !== query) {
+        url.searchParams.set('search', query); // Update the search query in the URL
+        url.searchParams.set('page', 1); // Reset to the first page
+        window.location.href = url.toString(); // Redirect to the updated URL
+    }
+}
+
+// Show error modal with custom message
+function showErrorModal(message) {
+    const modal = document.getElementById('errorModal');
+    const modalBody = document.getElementById('errorModalBody');
+    
+    if (modal && modalBody) {
+        modalBody.innerHTML = message;
+        modal.style.display = 'flex';
+        setTimeout(() => {
+            modal.classList.add('show');
+        }, 10);
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+// Close error modal
+function closeErrorModal() {
+    const modal = document.getElementById('errorModal');
+    modal.classList.remove('show');
+    
+    // Wait for animation to complete before hiding
+    setTimeout(() => {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }, 200);
+}
+
+let currentSort = 'asc'; // Default sort order
+
+// Sort Toggle Function
+function toggleSort() {
+    const url = new URL(window.location.href);
+    const currentSort = url.searchParams.get('sort') || 'asc'; // Read current sort from URL
+    const newSort = currentSort === 'asc' ? 'desc' : 'asc'; // Toggle sort order
+
+    // Update URL with new sort order
+    url.searchParams.set('sort', newSort);
+    window.location.href = url.toString(); // Redirect with updated sort order
+}
+
+// Attach the function to the sort button
+const sortToggle = document.getElementById('sortToggle');
+if (sortToggle) {
+    sortToggle.addEventListener('click', toggleSort);
+}
+
+// Search with Debounce
+function debouncedSearchCompanies(event) {
+    clearTimeout(window.debounceTimer);
+    const searchQuery = event.target.value.trim();
+
+    // If Enter key is pressed, search immediately
+    if (event.key === 'Enter') {
+        searchCompanies(searchQuery);
+        return;
+    }
+
+    // Otherwise, debounce the search
+    window.debounceTimer = setTimeout(() => searchCompanies(searchQuery), 500);
+}
+
+function searchCompanies(query) {
+    const url = new URL(window.location.href);
+    if (query) {
+        url.searchParams.set('search', query);
+    } else {
+        url.searchParams.delete('search');
+    }
+    url.searchParams.set('page', '1');
+    window.location.href = url.toString();
+}
+
+// Function to show/hide forms
+function showForm(formType) {
+    const addModal = document.getElementById('formAdd');
+    const updateModal = document.getElementById('formUpdate');
+    
+    // Close all modals first
+    document.querySelectorAll('.modal').forEach(modal => {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.style.display = 'none';
+        }, 300); // Match this with the CSS transition time
+    });
+    
+    // Open the requested modal
+    if (formType === 'add' && addModal) {
+        addModal.style.display = 'flex';
+        setTimeout(() => {
+            addModal.classList.add('show');
+        }, 10);
+    } else if (formType === 'update' && updateModal) {
+        updateModal.style.display = 'flex';
+        setTimeout(() => {
+            updateModal.classList.add('show');
+        }, 10);
+    }
+}
+
+// Close modals when clicking the close button or outside the modal
+window.onclick = function(event) {
+    const addModal = document.getElementById('formAdd');
+    const updateModal = document.getElementById('formUpdate');
+    
+    if (event.target === addModal) {
+        addModal.classList.remove('show');
+        setTimeout(() => {
+            addModal.style.display = 'none';
+        }, 300);
+    }
+    if (event.target === updateModal) {
+        updateModal.classList.remove('show');
+        setTimeout(() => {
+            updateModal.style.display = 'none';
+        }, 300);
+    }
+}
+
+// Initialize event listeners when document loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Update the sort icon based on current sort order
+    const sortIcon = document.querySelector('#sortToggle i');
+    if (sortIcon) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentSort = urlParams.get('sort') || 'asc';
+        sortIcon.className = currentSort === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+    }
+    
+    // Close modals when clicking the close button
+    document.querySelectorAll('.close').forEach(button => {
+        button.onclick = function() {
+            const modal = this.closest('.modal');
+            if (modal) modal.style.display = 'none';
+        }
+    });
+});
+
+//Update Toggle
+function toggleUpdateRateFields(type) {
+  const fixedOptions = document.getElementById('updateFixedRateOptions');
+  const notFixedFields = document.getElementById('updateNotFixedRateFields');
+
+  if (type === 'fixed') {
+    fixedOptions.style.display = 'block';
+    notFixedFields.style.display = 'none';
+    // Reset sub-fields
+    toggleUpdateFixedSubFields('');
+  } else {
+    fixedOptions.style.display = 'none';
+    notFixedFields.style.display = 'block';
+  }
+}
+
+function toggleUpdateFixedSubFields(subType) {
+  // Per Transaction OR Percentage
+  const perTxnFields = document.getElementById('updateRatePerTransactionFields');
+  // Throughput
+  const throughputFields = document.getElementById('updateTotalThroughputFields');
+
+  if (subType === 'per_transaction_or_percentage') {
+    perTxnFields.style.display = 'block';
+    throughputFields.style.display = 'none';
+  } else if (subType === 'throughput_conditions') {
+    perTxnFields.style.display = 'none';
+    throughputFields.style.display = 'block';
+  } else {
+    // Hide both if no valid subType
+    perTxnFields.style.display = 'none';
+    throughputFields.style.display = 'none';
+  }
+}
+
+function changeItemsPerPage(pageSize) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('page_size', pageSize);
+    url.searchParams.set('page', 1); // Reset to the first page
+    window.location.href = url.toString();
+}
+
+function navigateToPage(page) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('page', page);
+
+    // Preserve other parameters
+    urlParams.set('page_size', urlParams.get('page_size') || '15');
+    if (urlParams.has('search')) {
+        urlParams.set('search', urlParams.get('search'));
+    }
+    if (urlParams.has('status')) {
+        urlParams.set('status', urlParams.get('status'));
+    }
+
+    window.location.search = urlParams.toString();
+}
+
+function changePageSize(value) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('page_size', value);
+    urlParams.set('page', 1); // Reset to first page
+
+    // Preserve other parameters
+    if (urlParams.has('search')) {
+        urlParams.set('search', urlParams.get('search'));
+    }
+    if (urlParams.has('status')) {
+        urlParams.set('status', urlParams.get('status'));
+    }
+
+    window.location.search = urlParams.toString();
+}
+
+///////Prevention from repeated Company Data
+document.getElementById('addCompanyForm').addEventListener('submit', function(event) {
+    event.preventDefault(); // Prevent default form submission
+
+    // Fetch existing company data (for checking duplicates)
+    const existingCompanies = JSON.parse(document.getElementById("company_data").textContent);
+
+    // Get form values
+    const companyCode = document.getElementById('add_company_code').value.trim();
+    const companyName = document.getElementById('add_company_name').value.trim();
+    const address1 = document.getElementById('add_address_line_1').value.trim();
+    const address2 = document.getElementById('add_address_line_2').value.trim();
+    const fullAddress = (address1 + " " + address2).trim();
+    const branchCode = document.getElementById('add_branch_code').value.trim();
+    const debitAcNo = document.getElementById('add_debit_account_number').value.trim();
+    const creditAcNoField = document.getElementById('add_credit_account_number');
+    const products = document.getElementById('add_products').value.trim().split(',').map(p => p.trim()); // Convert to array
+    const pkrAcNo = document.getElementById('add_pkr_account_number').value.trim();
+
+    // ✅ 1. Ensure Co_code is unique for company name and address
+    for (let company of existingCompanies) {
+        if (company.co_code === companyCode) {
+            if (company.company_name !== companyName) {
+                alert(`Error: The Co_code "${companyCode}" is already assigned to "${company.company_name}". You cannot use it for another company.`);
+                return;
+            }
+            if ((company.address_line_1 + " " + (company.address_line_2 || "")).trim() !== fullAddress) {
+                alert(`Error: The Co_code "${companyCode}" is already assigned to a different address.`);
+                return;
+            }
+        }
+    }
+
+    // ✅ 2. Ensure unique product names for a Co_code
+    let uniqueProducts = new Set(products);
+    if (uniqueProducts.size !== products.length) {
+        alert("Error: Duplicate products are not allowed for the same company.");
+        return;
+    }
+
+    // ✅ 3. Ensure one branch code per Co_code
+    for (let company of existingCompanies) {
+        if (company.co_code === companyCode && company.branch_code !== branchCode) {
+            alert("Error: A different branch code is already assigned to this company.");
+            return;
+        }
+    }
+
+    // ✅ 4. Ensure one debit account per Co_code
+    for (let company of existingCompanies) {
+        if (company.co_code === companyCode && company.debit_ac_no !== debitAcNo) {
+            alert("Error: A different debit account number is already assigned to this company.");
+            return;
+        }
+    }
+
+    // ✅ 5. Validate Credit Account Number based on Product Type
+    const validCreditAccounts = {
+        'IBFT': 'PL55597',
+        'BCHQ': 'PL52032',
+        'COC': 'PL52032',
+        'CHEQUE OUTSOURCING': 'PL52032'
+    };
+
+    for (let product of products) {
+        if (validCreditAccounts[product] && creditAcNoField.value !== validCreditAccounts[product]) {
+            alert(`Error: For product "${product}", the Credit Account must be "${validCreditAccounts[product]}", but you entered "${creditAcNoField.value}".`);
+            return;
+        }
+    }
+
+    // ✅ 6. Validate PKR Account Number format
+    const expectedPkrAcNo = `PKR17237${branchCode.padStart(4, '0')}`;
+    if (pkrAcNo !== expectedPkrAcNo) {
+        alert(`Error: Invalid PKR Account Number. It should be "${expectedPkrAcNo}".`);
+        return;
+    }
+
+    // ✅ Submit form if all checks pass
+    event.target.submit();
+});
+
+// 🔄 Auto-populate PKR Account Number when Branch Code is entered
+document.getElementById('add_branch_code').addEventListener('input', function() {
+    const branchCode = this.value.trim();
+    if (branchCode) {
+        document.getElementById('add_pkr_account_number').value = `GBP17237${branchCode.padStart(4, '0')}`;
+    }
+});
+
+// 🔄 Auto-populate Credit Account Number based on Product Selection
+document.getElementById('add_products').addEventListener('input', function() {
+    const products = this.value.trim().split(',').map(p => p.trim()); // Convert input to array
+    const creditAcNoField = document.getElementById('add_credit_account_number');
+
+    if (products.includes('IBFT')) {
+        creditAcNoField.value = 'PL55597'; // Auto-set PL55597 for IBFT
+    } else if (products.some(p => ['BCHQ', 'COC', 'CHEQUE OUTSOURCING'].includes(p))) {
+        creditAcNoField.value = 'PL52032'; // Auto-set PL52032 for these products
+    } else {
+        creditAcNoField.value = ''; // Clear if none of the specified products are selected
+    }
+});
+
+////////Companies Bulk Import JS
+// Open Modal Function
+function openModal() {
+    const modal = document.getElementById('importModal');
+    modal.style.display = 'flex';
+    setTimeout(() => {
+        modal.classList.add('show');
+    }, 10);
+    document.body.style.overflow = 'hidden';
+}
+
+// Close Modal Function
+function closeModal() {
+    const modal = document.getElementById('importModal');
+    modal.classList.remove('show');
+    
+    // Wait for animation to complete before hiding
+    setTimeout(() => {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }, 200);
+}
+
+// Close Modal if user clicks outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('importModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+};
+
+// Reset Form and Progress
+function resetForm() {
+    document.getElementById('bulkImportForm').reset();
+    document.getElementById('uploadProgress').style.display = 'none';
+    document.getElementById('progressBar').style.width = '0%';
+    document.getElementById('progressBar').innerText = '0%';
+    document.getElementById('uploadStatus').style.display = 'none';
+    document.getElementById('downloadErrorReportBtn').style.display = 'none';
+}
+
+// Handle File Upload
+document.getElementById('submitUpload').addEventListener('click', function () {
+    let form = document.getElementById('bulkImportForm');
+    let formData = new FormData(form);
+
+    // Show progress bar
+    document.getElementById('uploadProgress').style.display = 'block';
+    document.getElementById('progressBar').style.width = '50%';
+    document.getElementById('progressBar').innerText = 'Uploading...';
+
+    fetch("{% url 'bulk_import_companies' %}", {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+    })
+    .then(response => response.json().then(data => ({ status: response.status, body: data })))
+    .then(result => {
+        document.getElementById('progressBar').style.width = '100%';
+        document.getElementById('progressBar').innerText = 'Upload Complete';
+
+        if (result.status === 200) {
+            showUploadStatus(result.body.message, 'success');
+        } else {
+            showUploadStatus(result.body.error || 'An unknown error occurred.', 'danger');
+        }
+    })
+    .catch(error => {
+        showUploadStatus('Failed to upload the file. Please try again.', 'danger');
+        console.error('Upload error:', error);
+    });
+});
+
+// Function to show upload status
+function showUploadStatus(message, type) {
+    let statusDiv = document.getElementById('uploadStatus');
+    statusDiv.style.display = 'block';
+    statusDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+}
+
+//ADD NEW BRANCH
+// Open Add Branch Modal
+function openAddBranchModal() {
+    const addBranchModal = new bootstrap.Modal(document.getElementById('addBranchModal'), {
+        backdrop: 'static',  // Prevent closing by ESC
+        keyboard: false      // Prevent closing by keyboard
+    });
+    addBranchModal.show();
+}
+
+//// Form Submission for Adding Branch
+document.getElementById('addBranchForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalBtnText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...';
+    
+    const messageDiv = document.getElementById('branchFormMessage');
+    
+    // Convert form data to JSON object
+    const formData = {};
+    new FormData(this).forEach((value, key) => {
+        formData[key] = value;
+    });
+    
+    fetch('/add-branch/', {
+        method: 'POST',
+        body: JSON.stringify(formData),
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            messageDiv.textContent = data.message || 'Branch added successfully!';
+            messageDiv.className = 'alert alert-success';
+            messageDiv.classList.remove('d-none');
+            
+            // Reset form
+            this.reset();
+            
+            // Close modal after 2 seconds
+            document.getElementById('addBranchForm').reset();
+            setTimeout(() => {
+                messageDiv.classList.add('d-none');
+                bootstrap.Modal.getInstance(document.getElementById('addBranchModal')).hide();
+                location.reload();  // Refresh to show updated data
+            }, 1500);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+// Function to Get CSRF Token from Cookies
+function getCSRFToken() {
+    let cookieValue = null;
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith('csrftoken=')) {
+            cookieValue = cookie.substring('csrftoken='.length);
+            break;
+        }
+    }
+    return cookieValue;
+}
+
+//Search Update Delete Branches
+document.addEventListener('DOMContentLoaded', () => {
+    loadBranches();
+});
+
+// Function to Load Branches into Table
+function loadBranches() {
+    fetch('/get-branches/')
+        .then(response => response.json())
+        .then(data => {
+            const tableBody = document.getElementById('branchTableBody');
+            tableBody.innerHTML = '';
+
+            data.forEach(branch => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${branch.branchcode}</td>
+                    <td>${branch.branchname}</td>
+                    <td>${branch.region}</td>
+                    <td>${branch.province}</td>
+                    <td>${branch.commission_rate}</td>
+                    <td>${branch.fed_rates}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm" onclick="editBranch('${branch.branchcode}')">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteBranch('${branch.branchcode}')">Delete</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        })
+        .catch(error => console.error('Error loading branches:', error));
+}
+
+// Filter Branches by Search Input
+function filterBranches() {
+    const searchValue = document.getElementById('branchSearch').value.toLowerCase();
+    const rows = document.querySelectorAll('#branchTableBody tr');
+
+    rows.forEach(row => {
+        const branchCode = row.cells[0].textContent.toLowerCase();
+        const branchName = row.cells[1].textContent.toLowerCase();
+
+        if (branchCode.includes(searchValue) || branchName.includes(searchValue)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
+// Edit Branch
+function editBranch(branchcode) {
+    fetch(`/get-branch/${branchcode}/`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('branchcode').value = data.branchcode;
+            document.getElementById('branchname').value = data.branchname;
+            document.getElementById('region').value = data.region;
+            document.getElementById('province').value = data.province;
+            document.getElementById('commission_rate').value = data.commission_rate;
+            document.getElementById('fed_rates').value = data.fed_rates;
+        })
+        .catch(error => console.error('Error fetching branch details:', error));
+}
+
+// Delete Branch
+function deleteBranch(branchcode) {
+    if (confirm('Are you sure you want to delete this branch?')) {
+        fetch(`/delete-branch/${branchcode}/`, { method: 'DELETE', headers: { 'X-CSRFToken': getCSRFToken() } })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                loadBranches();
+            })
+            .catch(error => console.error('Error deleting branch:', error));
+}}
+
+//NEW TAB FOR BRANCH TABLE
+// Open Branch Table in New Tab
+function openBranchTable() {
+    window.open('/view-branches/', '_blank');
+}
+
+</script>
+</body>
+</html>

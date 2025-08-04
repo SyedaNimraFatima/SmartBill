@@ -1,0 +1,1274 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home</title>
+
+    <!-- Bootstrap 5.3.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6.5.1 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
+            --primary-light: #c4b5fd;
+            --secondary-color: #64748b;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --hover-bg: #f1f5f9;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 24px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-header img {
+            height: 30px;
+            margin-right: 12px;
+        }
+
+        .sidebar-header h2 {
+            color: white;
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 16px 0;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 16px 0;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-radius: 0 25px 25px 0;
+            margin: 2px 0;
+            margin-right: 16px;
+            font-weight: 500;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 600;
+        }
+
+        .nav-menu i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .user-info {
+            padding: 12px 20px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.7);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 8px;
+            background: none;
+            border: 1px solid white;
+            color: white;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .logout-btn:hover {
+            background-color: white;
+            color: var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            background-color: var(--bg-light);
+        }
+
+        /* Table Header */
+        .table-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 20px 28px;
+            color: white;
+            margin-bottom: 24px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.15);
+        }
+
+        .table-header h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+        }
+
+        .table-header-sub-contents {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        /* Action Buttons */
+        /* Button Base Styles */
+        .export-btn,
+        .upload-excel-button,
+        .btn-primary,
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .export-btn:hover,
+        .upload-excel-button:hover,
+        .btn-primary:hover,
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            filter: brightness(1.05);
+        }
+
+        .export-btn:active,
+        .upload-excel-button:active,
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            filter: brightness(0.95);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #475569 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger-color) 0%, #dc2626 100%);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #d97706 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+        }
+
+        /* Sort and Action Buttons */
+        .table-header-sub-contents button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(5px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .table-header-sub-contents button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-header-sub-contents button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Button Icons */
+        .export-btn i,
+        .upload-excel-button i,
+        .table-header-sub-contents button i {
+            font-size: 1rem;
+            transition: transform 0.2s ease;
+        }
+
+        .export-btn:hover i,
+        .upload-excel-button:hover i,
+        .table-header-sub-contents button:hover i {
+            transform: scale(1.1);
+        }
+
+        /* Ripple Effect */
+        .export-btn::after,
+        .upload-excel-button::after,
+        .table-header-sub-contents button::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 10%, transparent 10.01%) no-repeat 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform 0.5s, opacity 1s;
+        }
+
+        .export-btn:active::after,
+        .upload-excel-button:active::after,
+        .table-header-sub-contents button:active::after {
+            transform: scale(0, 0);
+            opacity: 0.3;
+            transition: 0s;
+        }
+
+        .sort-icon-button {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            filter: invert(1); /* Invert color for contrast on dark background */
+}
+
+        .table-header .row {
+            margin: 0;
+
+        }
+
+        /*-----------------------------------------------------TABLE HEADER DIV----------------------------------------------*/
+
+        /* Voucher Table */
+        .voucher-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: var(--bg-card);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .voucher-table th {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #475569 100%);
+            color: white;
+            text-align: left;
+            padding: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            letter-spacing: 0.025em;
+        }
+
+        .voucher-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .voucher-table tr:hover {
+            background-color: var(--hover-bg);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .voucher-table tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        .voucher-table tr:nth-child(even):hover {
+            background-color: var(--hover-bg);
+        }
+
+        /* Ensure even rows maintain consistent hover effect */
+        .voucher-table tr:nth-child(even):hover {
+            background-color: #f0f0f0;
+        }
+
+        .export-btn::before {
+            content: "↓";
+            font-size: 16px; /* Adjusted icon size to match the larger button */
+        }
+
+
+            /* Pagination Styling */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        /* Pagination Controls */
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding: 16px 0;
+        }
+
+        .pagination-controls label {
+            color: var(--text-dark);
+            font-size: 14px;
+            margin-right: 12px;
+            font-weight: 500;
+        }
+
+        .pagination-controls select {
+            padding: 8px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-dark);
+            background-color: var(--bg-card);
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .pagination-controls select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            list-style: none;
+            padding: 0;
+            margin: 24px 0 0 0;
+            gap: 4px;
+        }
+
+        .pagination a {
+            text-decoration: none;
+            color: var(--text-dark);
+            padding: 8px 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: inline-block;
+            font-size: 14px;
+            background-color: var(--bg-card);
+            font-weight: 500;
+        }
+
+        .pagination a:hover,
+        .pagination a:focus {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .pagination .active span {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: var(--primary-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 2px solid var(--primary-color);
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .pagination span:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .sub-div-content {
+            padding: 20px 24px;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin: 16px 0;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+
+        .sub-div-content h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .sub-div-content form {
+            margin-bottom: 15px; /* Space below the form */
+        }
+
+        .sub-div-content label {
+            font-size: 14px;
+            margin-left: 8px; /* Space between radio and label text */
+        }
+
+        .sub-div-content button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sub-div-content button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        }
+
+        .sub-div-content .refresh-btn {
+            background: linear-gradient(135deg, var(--secondary-color) 0%, #475569 100%);
+            margin-left: 12px;
+        }
+
+        .sub-div-content .refresh-btn:hover {
+            box-shadow: 0 4px 12px rgba(100, 116, 139, 0.25);
+        }
+
+        .sub-div-content button i {
+            font-size: 16px; /* Adjust icon size */
+        }
+
+        .sub-div-content button:active {
+            transform: scale(0.95); /* Slightly shrink on click */
+        }
+
+        .sub-div-content .refresh-btn {
+            background-color: #701907; /* Green for refresh */
+            margin-left: 10px; /* Space between "Filters" and "Refresh" buttons */
+        }
+
+        .sub-div-content .refresh-btn:hover {
+            background-color: #701907; /* Darker green on hover */
+        }
+
+        #excelUploadContainer {
+            display: inline-block; /* Inline to align with other elements */
+            margin-right: 15px; /* Space to the right */
+        }
+
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1050; /* Higher z-index for Bootstrap compatibility */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Prevent scroll */
+            background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+            align-items: center;
+            justify-content: center;
+            padding: 15px; /* Space around modal content */
+            display: flex; /* Flexbox for centering */
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: auto;
+            border-radius: 8px; /* Rounded corners */
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Subtle shadow */
+            width: 100%;
+            max-width: 500px; /* Limit width */
+            padding: 20px; /* Inner padding */
+            position: relative; /* For close button positioning */
+            animation: fadeIn 0.3s ease-in-out; /* Add animation */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #uploadModal {
+            display: none; /* Ensure it’s hidden */
+        }
+
+
+        .modal-content h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--primary-color); /* Accent color */
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .modal-content input[type="file"] {
+            width: 100%; /* Full width */
+            padding: 8px; /* Inner padding */
+            border: 1px solid #ccc; /* Border */
+            border-radius: 4px; /* Rounded corners */
+            margin-bottom: 15px; /* Space below */
+            font-size: 14px; /* Text size */
+        }
+
+        .modal-content .progress-container {
+            display: none; /* Hidden by default */
+            margin: 25px 0 15px;
+            width: 100%;
+        }
+
+        .modal-content .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .modal-content .close:hover {
+            color: var(--primary-color);
+            background-color: rgba(124, 58, 237, 0.1);
+            transform: rotate(90deg);
+        }
+
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 50%, #6d28d9 100%);
+            width: 0%;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                to right,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                transparent 100%
+            );
+            animation: shimmer 2s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .progress-text {
+            margin-top: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--primary-dark);
+            text-align: center;
+            display: block;
+        }
+
+        /* Modal Form Styles */
+        #uploadForm input[type="file"] {
+            width: 100%;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px dashed var(--primary-light);
+            border-radius: 12px;
+            background-color: rgba(196, 181, 253, 0.1);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 15px;
+            color: var(--text-dark);
+        }
+
+        #uploadForm input[type="file"]:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(196, 181, 253, 0.15);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+        }
+
+        /* Modal Buttons */
+        .modal-content .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-content .btn-primary,
+        #submitUpload {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+        
+        .modal-content .btn-secondary,
+        .modal-content .cancel-btn {
+            background: linear-gradient(135deg, #a03ff4 0%, var(--danger-color) 100%);
+            color: white;
+            margin-left: 12px;
+        }
+
+        .download-error-report-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #a03ff4 100%);
+            color: white;
+            margin-left: 12px;
+        }
+        
+        .modal-content .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            filter: brightness(1.05);
+        }
+        
+        .modal-content .btn:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Upload status message */
+        .upload-status {
+            margin: 20px 0 15px;
+            padding: 12px 16px;
+            border-radius: 8px;
+            display: none;
+            font-size: 15px;
+            line-height: 1.5;
+            border-left: 4px solid var(--primary-color);
+            background-color: rgba(196, 181, 253, 0.1);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .upload-status.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border-left-color: var(--success-color);
+            color: #065f46;
+        }
+
+        .upload-status.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border-left-color: var(--danger-color);
+            color: #991b1b;
+        }
+
+        .sort-icon-button {
+            width: 20px; /* Adjust icon size */
+            height: 20px;
+            object-fit: contain;
+            cursor: pointer;
+            margin-left: 8px; /* Space to the left */
+            transition: transform 0.3s ease; /* Smooth transitions */
+        }
+
+        .sort-icon-button:hover {
+            transform: scale(1.2); /* Enlarge slightly on hover */
+        }
+
+        /* Search Bar */
+        .search-bar {
+            width: 100%;
+            max-width: 85%;
+            margin: 0;
+        }
+
+        .search-bar .form-control {
+            border-radius: 8px 0 0 8px;
+            border-right: none;
+            border: 2px solid var(--border-color);
+            padding: 10px 16px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+        }
+
+        .search-bar .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: none;
+        }
+
+        .search-bar .btn {
+            border-radius: 0 8px 8px 0;
+            border: 2px solid var(--border-color);
+            border-left: none;
+            color: var(--text-light);
+            background-color: var(--bg-card);
+            padding: 10px 16px;
+            transition: all 0.2s ease;
+        }
+
+        .search-bar .btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Dropdown */
+        .dropdown .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 18px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+        }
+
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'Images/Logo.png' %}" alt="SmartBill Logo">
+            <span>SmartBill</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                <i class="fas fa-home"></i>
+                Home
+            </a>
+            <a href="{% url 'voucher' %}" class="{% if request.resolver_match.url_name == 'voucher' %}active{% endif %}">
+                <i class="fas fa-file-alt"></i>
+                Voucher
+            </a>
+            <a href="{% url 'invoice_index_view' %}" class="{% if request.resolver_match.url_name == 'invoice_index_view' %}active{% endif %}">
+                <i class="fas fa-file-invoice"></i>
+                PDF Generation
+            </a>
+            <a href="{% url 'insights' %}"
+            class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}">
+             <i class="fas fa-chart-bar"></i>
+             Insights
+            </a>
+            <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
+                <i class="fas fa-cogs"></i>
+                Settings
+            </a>
+
+        <div class="sidebar-footer">
+            <nav class="nav-menu">
+                <a href="{% url 'logout_view' %}" class="{% if request.resolver_match.url_name == 'logout_view' %}active{% endif %}">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </nav>
+            {% if authenticated_user %}
+            <div class="user-info">{{ authenticated_user }}</div>
+            {% else %}
+            <div class="user-info">No user logged in</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="notificationBar" style="display: none;"></div>
+
+    <div class="main-content">
+        <!-- Upload Modal -->
+        <div id="excelUploadContainer">
+            <div id="uploadModal" class="modal">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModal()">&times;</span>
+                    <h2>Upload Excel File</h2>
+
+                    <!-- Upload Form -->
+                    <form id="uploadForm" method="post" enctype="multipart/form-data" action="/upload/">
+                        {% csrf_token %}
+                        <input type="file" id="fileUpload" name="file" />
+                        <div class="progress-container" style="display: none;">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 0%;"></div>
+                            </div>
+                            <span class="progress-text">0%</span>
+                        </div>
+                        <div class="upload-status"></div>
+                        <button type="submit" id="submitUpload" disabled>Upload</button>
+                        <button type="button" class="cancel-btn">Cancel</button>
+                        <button type="button" id="downloadErrorReportBtn" class="download-error-report-btn">
+                            Download Error Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-header">
+            <h2>Monthly Payment Transactions Report</h2>
+                    <div class="table-header-sub-contents">
+                        <button class="upload-excel-button" id="openUploadBtn">Upload File</button>
+                        <button onclick="applySort('company_code')">
+                            {% if sort_field == 'co_code' and sort_order == 'asc' %}
+                                <i class="fas fa-sort-up"></i>
+                            {% elif sort_field == 'co_code' and sort_order == 'desc' %}
+                                <i class="fas fa-sort-down"></i>
+                            {% else %}
+                                <i class="fas fa-sort"></i>
+                            {% endif %}
+                        </button>
+            <button class="export-btn" onclick="downloadBulkExport()">Export Transactions</button>
+        </div>
+        </div>
+
+        <div class="sub-div-content d-flex justify-content-between align-items-center">
+            <div class="dropdown">
+                <button class="btn btn-primary dropdown-toggle" type="button" id="filterDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    Filters
+                </button>
+                <ul class="dropdown-menu" aria-labelledby="filterDropdown">
+                    <li><a class="dropdown-item" href="?status=all">All</a></li>
+                    <li><a class="dropdown-item" href="?status=Published%20by%20Customer">Published by Customer</a></li>
+                    <li><a class="dropdown-item" href="?status=Reject%20By%20Publisher">Reject By Publisher</a></li>
+                </ul>
+            </div>
+
+            <div class="input-group search-bar">
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="form-control"
+                    placeholder="Search by company, transaction type, or rate..."
+                    onkeyup="debouncedSearch(event)"
+                    value="{{ search_query }}"
+                />
+                <button class="btn btn-outline-secondary" onclick="clearSearch()">
+                    <i class="fas fa-times"></i> Clear
+                </button>
+            </div>
+
+            <button class="btn btn-secondary refresh-btn" onclick="refreshToDefault()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+
+            <table class="voucher-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Company Code</a></th>
+                        <th>Transaction Type</a></th>
+                        <th>Amount Transacted</th>
+                        <th>Total Transactions</th>
+                        <th>Rate</th>
+                        <th>AT Commission Charged</th>
+                        <th>FED Rate</th>
+                        <th>FED Charged</th>
+                        <th>Total Charges</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if transactions %}
+                    {% for transaction in transactions %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ transaction.company_code }}</td>
+                            <td>{{ transaction.payment_mode }}</td>
+                            <td>{{ transaction.sum_amount }}</td>
+                            <td>{{ transaction.no_of_txn }}</td>
+                            <td>{{ transaction.rate }}</td>
+                            <td>{{ transaction.commission }}</td>
+                            <td>{{ transaction.fed_rates }}</td>
+                            <td>{{ transaction.fed_amount }}</td>
+                            <td>{{ transaction.total_amount }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="10" style="text-align: center;">No transactions found.</td>
+                    </tr>
+                {% endif %}
+                </tbody>
+
+            </table>
+
+            <div class="pagination-controls">
+                <div>
+                    <label for="pageSize">Items per page:</label>
+                    <select id="pageSize" onchange="changePageSize(this.value)">
+                        <option value="15" {% if page_size == 15 %}selected{% endif %}>15</option>
+                        <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
+                        <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+                    </select>
+                </div>
+
+                <div class="pagination">
+                    {% if transactions %}
+                        {% if page_number > 1 %}
+                            <li><a href="?page=1&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">First</a></li>
+                            <li><a href="?page={{ page_number|add:'-1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Previous</a></li>
+                        {% endif %}
+
+                        {% with ''|center:total_pages as range %}
+                            {% for _ in range %}
+                                {% with forloop.counter as page_num %}
+                                    {% if page_num == page_number %}
+                                        <li class="active"><span class="btn btn-primary">{{ page_num }}</span></li>
+                                    {% elif page_num > page_number|add:'-3' and page_num < page_number|add:'3' %}
+                                        <li><a href="?page={{ page_num }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ page_num }}</a></li>
+                                    {% endif %}
+                                {% endwith %}
+                            {% endfor %}
+                        {% endwith %}
+
+                        {% if page_number < total_pages %}
+                            <li><a href="?page={{ page_number|add:'1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Next</a></li>
+                            <li><a href="?page={{ total_pages }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Last</a></li>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+    </div>
+    <!-- Left Bar Closure  -->
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" ></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+    // Cache DOM elements
+    const modal = document.getElementById('uploadModal');
+    const openBtn = document.getElementById('openUploadBtn');
+    const closeBtn = document.querySelector('.close');
+    const cancelBtn = document.querySelector('.cancel-btn');
+    const form = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('fileUpload');
+    const submitButton = document.getElementById('submitUpload');
+    const progressContainer = document.querySelector('.progress-container');
+    const progressFill = document.querySelector('.progress-fill');
+    const progressText = document.querySelector('.progress-text');
+    const uploadStatus = document.querySelector('.upload-status');
+    const downloadButton = document.querySelector('.download-error-report-btn');
+
+    // Hide download button initially
+    downloadButton.style.display = 'none';
+
+    // Open modal
+    if (openBtn) {
+        openBtn.addEventListener('click', () => {
+            modal.style.display = 'block';
+        });
+    }
+
+    // Close modal
+    function closeModal() {
+        modal.style.display = 'none';
+        form.reset();
+        progressContainer.style.display = 'none';
+        progressFill.style.width = '0%';
+        progressText.textContent = '0%';
+        uploadStatus.textContent = '';
+        uploadStatus.style.color = '';
+        submitButton.disabled = true;
+        downloadButton.style.display = 'none'; // Hide download button on modal close
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    cancelBtn.addEventListener('click', closeModal);
+
+    window.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    // File input change handler
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            submitButton.disabled = false;
+            uploadStatus.textContent = `Selected file: ${e.target.files[0].name}`;
+            uploadStatus.style.color = '';
+        } else {
+            submitButton.disabled = true;
+            uploadStatus.textContent = '';
+        }
+    });
+
+    // Form submission handler
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        if (form.dataset.submitting === 'true') {
+        return;
+          }
+
+        form.dataset.submitting = 'true';
+
+        const formData = new FormData(this);
+        submitButton.disabled = true;
+        progressContainer.style.display = 'block';
+        downloadButton.style.display = 'none'; // Hide button on new upload
+
+        const xhr = new XMLHttpRequest();
+        let progressCount = 0;
+
+        // Simulate progress bar
+        const progressInterval = setInterval(() => {
+            if (progressCount < 90) {
+                progressCount += 5;
+                progressFill.style.width = `${progressCount}%`;
+                progressText.textContent = `${progressCount}%`;
+            }
+        }, 500);
+
+        xhr.onload = function () {
+            form.dataset.submitting = 'false';
+            clearInterval(progressInterval);
+
+            try {
+                const response = JSON.parse(xhr.responseText);
+
+                if (xhr.status === 200) {
+                    progressFill.style.width = '100%';
+                    progressText.textContent = '100%';
+                    uploadStatus.textContent = 'Upload completed successfully!';
+                    uploadStatus.style.color = '#28a745';
+
+                    setTimeout(() => {
+                        location.reload();
+                    }, 2000);
+                } else {
+                    uploadStatus.textContent = response.error || 'Upload failed';
+                    uploadStatus.style.color = '#dc3545';
+
+                    // Show and configure download button if error report is available
+                    if (response.missing_records_file) {
+                        downloadButton.style.display = 'inline-block';
+                        downloadButton.setAttribute('data-file', response.missing_records_file);
+                        downloadButton.onclick = function () {
+                            const filePath = this.getAttribute('data-file');
+                            if (filePath) {
+                                window.location.href = `/download-missing-records/?file=${encodeURIComponent(filePath)}`;
+                            } else {
+                                console.error('No file path attached to the button');
+                            }
+                        };
+                    }
+                }
+            } catch (e) {
+                uploadStatus.textContent = 'Upload failed due to an unknown error';
+                uploadStatus.style.color = '#dc3545';
+            }
+
+            submitButton.disabled = false;
+        };
+
+        xhr.onerror = function () {
+            form.dataset.submitting = 'false';
+            clearInterval(progressInterval);
+            uploadStatus.textContent = 'Upload failed. Please try again.';
+            uploadStatus.style.color = '#dc3545';
+            submitButton.disabled = false;
+            downloadButton.style.display = 'none';
+        };
+
+        xhr.open('POST', form.action, true);
+        xhr.send(formData);
+    });
+});
+
+function debouncedSearch(event) {
+    clearTimeout(window.searchTimeout);
+    const searchQuery = event.target.value.trim();
+    window.searchTimeout = setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('search', searchQuery);
+        url.searchParams.set('page', 1); // Reset to the first page
+        window.location.href = url.toString();
+    }, 500);
+}
+
+function changeItemsPerPage(pageSize) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('page_size', pageSize);
+    url.searchParams.set('page', 1); // Reset to the first page
+    window.location.href = url.toString();
+}
+
+function applySort(field) {
+    const url = new URL(window.location.href);
+    const currentSortField = url.searchParams.get('sort');
+    const currentSortOrder = url.searchParams.get('order') || 'asc';
+
+    // If the same field is clicked, toggle the sort order
+    const newSortOrder = currentSortField === field && currentSortOrder === 'asc' ? 'desc' : 'asc';
+
+    // Set the new sort field and order
+    url.searchParams.set('sort', field);
+    url.searchParams.set('order', newSortOrder);
+
+    // Reload the page with updated query parameters
+    window.location.href = url.toString();
+}
+
+//Bulk Export
+function downloadBulkExport() {
+    window.location.href = "{% url 'bulk_export' %}";
+}
+
+function changePageSize(value) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('page_size', value);
+    urlParams.set('page', 1); // Reset to first page
+
+    // Preserve other parameters
+    if (urlParams.has('search')) {
+        urlParams.set('search', urlParams.get('search'));
+    }
+    if (urlParams.has('status')) {
+        urlParams.set('status', urlParams.get('status'));
+    }
+
+    window.location.search = urlParams.toString();
+}
+
+function navigateToPage(page) {
+    const urlParams = new URLSearchParams(window.location.search);
+    urlParams.set('page', page);
+
+    // Preserve other parameters
+    urlParams.set('page_size', urlParams.get('page_size') || '15');
+    if (urlParams.has('search')) {
+        urlParams.set('search', urlParams.get('search'));
+    }
+    if (urlParams.has('status')) {
+        urlParams.set('status', urlParams.get('status'));
+    }
+
+    window.location.search = urlParams.toString();
+}
+
+function refreshToDefault() {
+    const baseUrl = window.location.origin + window.location.pathname; // Get the base URL
+    window.location.href = baseUrl; // Reload the page without any query parameters
+}
+
+function clearSearch() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('search'); // Remove the search parameter
+    url.searchParams.set('page', 1); // Reset to the first page
+    window.location.href = url.toString(); // Reload the page
+}
+</script>
+</body>
+</html>

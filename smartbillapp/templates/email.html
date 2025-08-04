@@ -1,0 +1,240 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Voucher</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
+            --secondary-color: #64748b;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        header {
+            padding-bottom: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .logo {
+            max-height: 50px;
+        }
+        
+        .ref-number {
+            color: var(--primary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 6px;
+        }
+        
+        .subject {
+            color: var(--primary-dark);
+            font-size: 1.25rem;
+            margin: 1.5rem 0;
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            font-weight: 500;
+            text-align: left;
+            padding: 0.75rem 1rem;
+        }
+        
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        tr:last-child td {
+            border-bottom: none;
+        }
+        
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+        
+        tfoot {
+            font-weight: 600;
+        }
+        
+        .total-amount {
+            font-size: 1.25rem;
+            color: var(--primary-dark);
+        }
+        
+        .payment-notice {
+            background: #f8f5ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin: 2rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+        
+        .text-primary {
+            color: var(--primary-color) !important;
+        }
+        
+        .text-success {
+            color: var(--success-color) !important;
+        }
+        
+        .text-muted {
+            color: var(--text-light) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="d-flex justify-content-between align-items-center">
+            <div>
+                <img src="{% static 'Images/Logo.png' %}" alt="SmartBill" class="logo">
+            </div>
+            <div class="text-end">
+                <div class="ref-number">
+                    Ref: AT/{{ co_code }}/{{ publish_month }}/{{ publish_year }}
+                </div>
+                <div class="text-muted">
+                    {{ current_date }}
+                </div>
+            </div>
+        </header>
+
+        <!-- Recipient -->
+        <div class="mt-4">
+            <p class="mb-1"><strong>To,</strong></p>
+            <p class="mb-1">The Manager,</p>
+            <p class="mb-1">{{ company_name }}</p>
+            <p class="mb-1">{{ address_line_1 }}</p>
+            <p class="mb-4">{{ address_line_2 }}</p>
+        </div>
+
+        <!-- Subject -->
+        <div class="subject">
+            AT Commission Charges Invoice for {{ publish_month }} {{ publish_year }}
+        </div>
+
+        <!-- Commission Details Table -->
+        <p>Following are the details of Commission Charges for the Services Rendered during {{ publish_month }} {{ publish_year }}:</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>S.No</th>
+                    <th>Transaction Type</th>
+                    <th>Total Transactions</th>
+                    <th>AT Commission</th>
+                    <th>FED</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in transactions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ row.payment_mode }}</td>
+                    <td>{{ row.total_transactions }}</td>
+                    <td>{{ row.commission_charged|floatformat:2 }}</td>
+                    <td>{{ row.fed_charged|floatformat:2 }}</td>
+                    <td class="text-primary">{{ row.total_charged|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="5" class="text-end"><strong>Total Amount Due:</strong></td>
+                    <td class="total-amount">{{ total_charged|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <!-- Payment Notice -->
+        <div class="payment-notice">
+            <p class="mb-2">
+                <i class="fas fa-info-circle text-primary"></i> 
+                <strong>Payment Notice:</strong> Please arrange payment within three working days.
+            </p>
+            <p class="mb-0">
+                In case of no response, the amount will be recovered from your account. An early response is highly appreciated!
+            </p>
+        </div>
+
+        <p class="text-muted text-center mt-4">
+            <i>This is a computer generated invoice and does not require a signature.</i>
+        </p>
+
+        <!-- Footer -->
+        <footer>
+            <div class="row">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase fw-bold mb-3">SmartBill</h6>
+                    <p class="mb-1">England, United Kingdom</p>
+                    <p class="mb-1">Phone: +92 (310) 2270679</p>
+                    <p class="mb-0">Website: inimrasyed.com</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-2">
+                        <i class="fas fa-envelope text-primary me-2"></i>
+                        support@smartbill.com
+                    </p>
+                    <p class="mb-0">
+                        <i class="fas fa-globe text-primary me-2"></i>
+                        www.smartbill.com
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

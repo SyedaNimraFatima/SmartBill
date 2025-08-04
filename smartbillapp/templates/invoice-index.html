@@ -1,0 +1,713 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Invoices</title>
+
+    <!-- Bootstrap and Font Awesome -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
+            --primary-light: #c4b5fd;
+            --secondary-color: #64748b;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --hover-bg: #f1f5f9;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-header img {
+            height: 32px;
+            margin-right: 12px;
+        }
+
+        .sidebar-header span {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-menu a {
+            display: flex;
+            align-items: center;
+            padding: 12px 24px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: var(--transition);
+            margin: 4px 16px;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: white;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(4px);
+        }
+
+        .nav-menu a:hover::before {
+            transform: scaleY(1);
+        }
+
+        .nav-menu a.active {
+            background: rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+        }
+
+        .nav-menu a i {
+            margin-right: 12px;
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-footer {
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-footer .user-info {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 12px;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            background-color: var(--bg-light);
+            overflow-y: auto;
+        }
+
+        .voucher-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 24px;
+        }
+
+        .voucher-table th {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: left;
+            padding: 16px 20px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: relative;
+        }
+
+        .voucher-table th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .voucher-table th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .voucher-table td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+            background: white;
+        }
+
+        .voucher-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .voucher-table tbody tr:hover td {
+            background-color: var(--hover-bg);
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition);
+            text-decoration: none;
+            border: 1px solid transparent;
+        }
+
+        .btn-preview {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-preview:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            color: white;
+        }
+
+        .btn-download {
+            background: white;
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-download:hover {
+            background: var(--hover-bg);
+            color: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-email {
+            background: linear-gradient(135deg, var(--accent-color) 0%, #0891b2 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-email:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.3);
+            color: white;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--success-color) 0%, #059669 100%);
+            color: white;
+            border: none;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            color: white;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            list-style: none;
+            padding: 0;
+            margin: 24px 0 0;
+            gap: 8px;
+        }
+
+        .pagination a, .pagination span {
+            text-decoration: none;
+            color: var(--primary-color);
+            padding: 8px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: var(--transition);
+            min-width: 40px;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pagination a:hover {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .pagination .active span {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-color: var(--primary-color);
+            font-weight: 500;
+        }
+
+        .table-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 20px 28px;
+            color: white;
+            margin-bottom: 24px;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(124, 58, 237, 0.15);
+        }
+
+        .table-header h2 {
+            margin: 0;
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            color: white;
+        }
+
+        /* Sub-contents container */
+        .table-header-sub-contents {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .table-header-sub-contents button {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            backdrop-filter: blur(5px);
+        }
+
+        .table-header-sub-contents button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-header-sub-contents button i {
+            font-size: 1rem;
+        }
+
+        .table-header .row {
+            margin: 0;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 1200px) {
+            .voucher-table {
+                display: block;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            .voucher-table th, 
+            .voucher-table td {
+                white-space: nowrap;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                padding: 16px;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: flex-start;
+                padding: 16px;
+            }
+            
+            .table-header-sub-contents {
+                flex-wrap: wrap;
+                width: 100%;
+            }
+            
+            .table-header-sub-contents button {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                z-index: 1000;
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                padding-top: 70px;
+            }
+            
+            .table-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .voucher-table th, 
+            .voucher-table td {
+                padding: 12px 8px;
+                font-size: 0.85rem;
+            }
+            
+            .btn-action {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+            
+            .btn-action i {
+                margin-right: 0;
+            }
+            
+            .btn-action span {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .pagination {
+                flex-wrap: wrap;
+                gap: 6px;
+                justify-content: center;
+            }
+            
+            .pagination a, 
+            .pagination span {
+                padding: 6px 10px;
+                min-width: 36px;
+                font-size: 0.8rem;
+            }
+            
+            .table-header-sub-contents {
+                justify-content: space-between;
+                width: 100%;
+            }
+            
+            .table-header-sub-contents button {
+                flex: 1;
+                justify-content: center;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+        }
+        
+        /* Animation for table rows */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .voucher-table tbody tr {
+            animation: fadeIn 0.3s ease-out forwards;
+            opacity: 0;
+        }
+        
+        .voucher-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+        .voucher-table tbody tr:nth-child(2) { animation-delay: 0.15s; }
+        .voucher-table tbody tr:nth-child(3) { animation-delay: 0.2s; }
+        .voucher-table tbody tr:nth-child(4) { animation-delay: 0.25s; }
+        .voucher-table tbody tr:nth-child(5) { animation-delay: 0.3s; }
+
+
+        /*-----------------------------------------------------TABLE HEADER DIV----------------------------------------------*/
+
+        .voucher-table {
+            width: 100%;
+            border-collapse: collapse;
+            border-radius: 8px; /* Adds rounded corners */
+            overflow: hidden; /* Ensures corners are cleanly clipped */
+        }
+
+        .voucher-table th {
+            background-color: #8B1F08;
+            color: white;
+            text-align: left;
+            padding: 12px;
+            font-weight: normal;
+        }
+
+        .voucher-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .voucher-table tr:hover {
+            background-color: #f0f0f0;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .voucher-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        /* Ensure even rows maintain consistent hover effect */
+        .voucher-table tr:nth-child(even):hover {
+            background-color: #f0f0f0;
+        }
+
+        .export-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px; /* Space between icon and text */
+            background-color: #fff; /* White background */
+            color: #8B1F08; /* Accent text color */
+            border: 1px solid #8B1F08; /* Border matching text color */
+            border-radius: 4px; /* Rounded corners */
+            padding: 8px 16px; /* Button padding */
+            font-size: 14px; /* Text size */
+            font-weight: bold; /* Bold text */
+            cursor: pointer; /* Pointer cursor */
+            transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth transitions */
+        }
+
+        .export-btn i {
+            font-size: 16px; /* Icon size */
+        }
+
+        .export-btn:hover {
+            background-color: #701907; /* Darker background on hover */
+            color: white; /* Change text color on hover */
+            transform: scale(1.05); /* Slightly enlarge on hover */
+        }
+
+        /* Preview Button */
+.btn-preview {
+    background-color: #8B1F08 !important;
+    color: white !important;
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-preview:hover {
+    background-color: #701907 !important; /* Darker shade */
+    transform: scale(1.05); /* Slight scale-up effect */
+}
+
+/* Download PDF Button */
+.btn-download {
+    background-color: #4169E1 !important; /* Royal Blue */
+    color: white !important;
+    border: none;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-download:hover {
+    background-color: #27408B !important; /* Darker shade of Royal Blue */
+    transform: scale(1.05);
+}
+
+/* Send Email Button */
+.btn-send-email {
+    background-color: white !important;
+    color: black !important;
+    border: 1px solid black;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.btn-send-email:hover {
+    background-color: #f0f0f0 !important;
+    transform: scale(1.05);
+}
+
+
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <img src="{% static 'Images/Logo.png' %}" alt="SmartBill Logo">
+            <span>SmartBill</span>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}"><i class="fas fa-home"></i>   Home</a>
+            <a href="{% url 'voucher' %}" class="{% if request.resolver_match.url_name == 'voucher' %}active{% endif %}"><i class="fas fa-file-alt"></i>   Voucher</a>
+            <a href="{% url 'invoice_index_view' %}" class="{% if request.resolver_match.url_name == 'invoice_index_view' %}active{% endif %}"><i class="fas fa-file-invoice"></i>   PDF Generation
+            </a>
+            <a href="{% url 'insights' %}" class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}"><i class="fas fa-chart-bar"></i>   Insights</a>
+            <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fas fa-cogs"></i>   Settings</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'logout_view' %}" class="btn btn-outline-light w-100">Logout</a>
+            {% if authenticated_user %}
+            <div class="user-info">{{ authenticated_user }}</div>
+            {% else %}
+            <div class="user-info">No user logged in</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="table-header">
+            <h2>Cummulative Invoices</h2>
+            <div class="table-header-sub-contents">
+                <button class="export-btn download-bulk-email">
+                    <i class="fas fa-download"></i> Download Bulk Email Files
+                </button>
+              <!--  <button type="button" class="export-btn send-email">
+                    <i class="fas fa-paper-plane"></i> Send Bulk Email
+                </button> -->
+            </div>
+        </div>
+        <table class="voucher-table">
+            <thead>
+                <tr>
+                    <th>Company Code</th>
+                    <th>Preview</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                <tr>
+                    <td>{{ transaction.company_code }}</td>
+                    <td>
+                        <button class="btn btn-preview btn-sm" onclick="previewInvoice('{{ transaction.company_code }}')">Preview</button>
+                    </td>
+                    <td>
+                        <div class="mb-3">
+                            <form action="{% url 'download_pdf' %}" method="get">
+                                <input type="hidden" name="company_code" value="{{ transaction.company_code }}">
+                                <button type="submit" class="btn btn-download btn-sm">Download PDF</button>
+                            </form>
+                        </div>
+                     <!--   <button type="button" class="btn btn-send-email btn-sm" data-company-code="{{ transaction.company_code }}">Send Email</button> -->
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3">No transactions found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="pagination-controls">
+            <div>
+                <label for="pageSize">Items per page:</label>
+                <select id="pageSize" onchange="changePageSize(this.value)">
+                    <option value="15" {% if page_size == 15 %}selected{% endif %}>15</option>
+                    <option value="25" {% if page_size == 25 %}selected{% endif %}>25</option>
+                    <option value="50" {% if page_size == 50 %}selected{% endif %}>50</option>
+                    <option value="100" {% if page_size == 100 %}selected{% endif %}>100</option>
+                </select>
+            </div>
+
+            <div class="pagination">
+                {% if transactions %}
+                    {% if page_number > 1 %}
+                        <li><a href="?page=1&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">First</a></li>
+                        <li><a href="?page={{ page_number|add:'-1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Previous</a></li>
+                    {% endif %}
+
+                    {% with ''|center:total_pages as range %}
+                        {% for _ in range %}
+                            {% with forloop.counter as page_num %}
+                                {% if page_num == page_number %}
+                                    <li class="active"><span class="btn btn-primary">{{ page_num }}</span></li>
+                                {% elif page_num > page_number|add:'-3' and page_num < page_number|add:'3' %}
+                                    <li><a href="?page={{ page_num }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ page_num }}</a></li>
+                                {% endif %}
+                            {% endwith %}
+                        {% endfor %}
+                    {% endwith %}
+
+                    {% if page_number < total_pages %}
+                        <li><a href="?page={{ page_number|add:'1' }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Next</a></li>
+                        <li><a href="?page={{ total_pages }}&page_size={{ page_size }}{% if search_query %}&search={{ search_query }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">Last</a></li>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+</div>
+
+    <script>
+        function previewInvoice(companyCode) {
+        window.location.href = "/Email/?company_code=" + encodeURIComponent(companyCode);
+    }
+
+        function changeItemsPerPage(value) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('page_size', value);
+            url.searchParams.set('page', 1);
+            window.location.href = url.toString();
+        }
+
+        function changePageSize(value) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('page_size', value); // Update page size
+        url.searchParams.set('page', 1); // Reset to the first page
+        window.location.href = url.toString(); // Redirect with updated parameters
+    }
+
+    document.querySelector('.download-bulk-email').addEventListener('click', function () {
+    window.location.href = "{% url 'download_bulk_emails' %}";
+    });
+    </script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>
