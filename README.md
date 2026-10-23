@@ -321,6 +321,33 @@ git push origin feature/descriptionOfWhatYouAreAdding
 
 ---
 
+## 👩‍💻 My Role
+
+I designed and built SmartBill independently during my role as a Data Scientist,
+owning the full project lifecycle:
+
+- **Requirements:** Worked with business stakeholders to understand the manual,
+  Excel-based billing process and its pain points (≈3 weeks per monthly cycle,
+  frequent crashes on large files).
+- **Data analysis:** Mapped the charge rules across banking products (IBFT, COC,
+  Banker Cheque, Cheque Outsourcing) and identified data quality issues in source files.
+- **Database design:** Designed the PostgreSQL schema and wrote optimised queries
+  using CTEs, JOINs and indexing to process 8M+ monthly records.
+- **Backend development:** Built the Django application for file upload,
+  automated charge calculation and report generation.
+- **Analytics & visualisation:** Developed dashboards (Plotly) for transaction
+  summaries, customer leaderboards and product utilisation.
+- **Reporting:** Automated PDF and Excel billing reports.
+- **Deployment & handover:** Tested with real monthly data, deployed for business
+  use and supported users after rollout.
+
+**Outcome:** Reduced monthly billing processing time from ~3 weeks to 3–5 minutes.
+
+> Note: This repository is a sanitised version. All client data, institution names
+> and proprietary details have been removed; sample data is synthetic.
+
+--- 
+
 ## 🆘 Support
 
 - Open an issue on GitHub
