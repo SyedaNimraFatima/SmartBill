@@ -18,18 +18,40 @@ from pathlib import Path
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def _load_env_file(path):
+    """Read KEY=VALUE lines from a local .env file into os.environ.
+
+    Lets secrets such as the Gmail App Password live in .env (git-ignored)
+    instead of being typed in every terminal. Real environment variables win.
+    """
+    if not path.exists():
+        return
+    for line in path.read_text(encoding='utf-8').splitlines():
+        line = line.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        key, value = line.split('=', 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+_load_env_file(BASE_DIR / '.env')
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-yrd-8ju7_1&m+ob#+%8ynx_7ma(^*ldtmghnvh4uq^havqs75)'
+# Set DJANGO_SECRET_KEY in .env; the fallback is for local demos only.
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'dev-only-insecure-key-change-me')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'true').lower() == 'true'
 
 #ALLOWED_HOSTS = ['172.24.80.49']
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '127.0.0.1:8001']
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '127.0.0.1:8001'] + [
+    h for h in os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',') if h
+]
 
 # Application definition
 
@@ -86,16 +108,39 @@ WSGI_APPLICATION = 'smartbillproject.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+# Connection details can be overridden with environment variables (used by
+# docker-compose); the defaults are the original local settings.
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'smartbill_db',
-        'USER': 'postgres',  # or 'nimrafatima' if that's your DB owner
-        'PASSWORD': 'post123',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.environ.get('POSTGRES_DB', 'smartbill_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'postgres'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', ''),  # set in .env
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
     }
 }
+
+# Email (used by "Send Email" on the PDF Generation page).
+# For Gmail, create an App Password (Google Account > Security > App passwords)
+# and put it in a .env file next to manage.py as EMAIL_HOST_PASSWORD=... (see the README). Without a password, emails are written to
+# the sent_emails/ folder instead of being sent, so the feature can be demoed safely.
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'smartbill@example.com')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'true').lower() == 'true'
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', DEFAULT_FROM_EMAIL)
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '').replace(' ', '')  # Gmail shows it in groups of 4
+EMAIL_TIMEOUT = 20
+if EMAIL_HOST_PASSWORD:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.filebased.EmailBackend'
+    EMAIL_FILE_PATH = BASE_DIR / 'sent_emails'
+
+# Where the ML layer keeps history snapshots, trained-model outputs and reports.
+ML_STORE = os.environ.get('SMARTBILL_ML_STORE', os.path.join(BASE_DIR, 'ml_store'))
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.1/ref/settings/#auth-password-validators

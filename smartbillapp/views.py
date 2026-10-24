@@ -22,7 +22,7 @@ from .emailPDF import generate_pdf
 import io
 import zipfile
 from django.contrib.auth.decorators import login_required
-from .insights import generate_interactive_pie_chart, ibft_card, coc_card, bchq_card, chq_outsource_card, fetch_leaderboard
+from .insights import generate_interactive_pie_chart, ibft_card, coc_card, bchq_card, chq_outsource_card, fetch_leaderboard, fetch_daily_trend
 from django.contrib.sessions.backends.db import SessionStore
 from django.utils.timezone import now
 import hashlib
@@ -367,6 +367,12 @@ def upload_file_view(request):
                     """, values)
 
                     processed_rows = len(values)
+
+            # ML layer: keep a copy of this month for forecasting/segmentation
+            # (the table above is truncated on every upload). Runs in the
+            # background and never affects the upload result.
+            from .ml_views import snapshot_upload_for_ml
+            snapshot_upload_for_ml(df)
 
             return JsonResponse({
                 'message': 'File uploaded and processed successfully',
@@ -1309,7 +1315,9 @@ def bulk_import_companies(request):
             df.dropna(how='all', inplace=True)
 
             # Clean up whitespace from all fields and convert empty strings to None
-            df = df.applymap(lambda x: x.strip() if isinstance(x, str) and x.strip() else None)
+            # DataFrame.applymap was removed in pandas 3; .map is the same element-wise call
+            _clean = lambda x: x.strip() if isinstance(x, str) and x.strip() else None
+            df = df.map(_clean) if hasattr(df, 'map') else df.applymap(_clean)
 
             # Get unique branch codes from the file
             branch_codes_from_file = df['branch_code'].dropna().unique().tolist()
@@ -1569,7 +1577,7 @@ def Email_view(request):
     company_code = request.GET.get('company_code')
 
     if not company_code:
-        return render(request, 'Email.html', {'error': 'No company code provided'})
+        return render(request, 'email.html', {'error': 'No company code provided'})
 
     try:
         # Fetch data from the database using the new query
@@ -1703,7 +1711,7 @@ GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charg
             company_details = cursor.fetchone()
 
         if not company_details:
-            return render(request, 'Email.html', {'error': 'Company not found'})
+            return render(request, 'email.html', {'error': 'Company not found'})
 
         company_name, address_line_1, address_line_2 = company_details
 
@@ -1725,10 +1733,10 @@ GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charg
             "co_code": company_code,
         }
 
-        return render(request, 'Email.html', context)
+        return render(request, 'email.html', context)
 
     except Exception as e:
-        return render(request, 'Email.html', {'error': f'An error occurred: {str(e)}'})
+        return render(request, 'email.html', {'error': f'An error occurred: {str(e)}'})
 
 #------------------------------------------- Individual Email PDF ------------------------------------------------------------
 def download_pdf(request):
@@ -2559,8 +2567,10 @@ def insights(request):
     bchq_data = bchq_card()
     chq_outsource_data = chq_outsource_card()
     leaderboard = fetch_leaderboard()
+    daily_trend = fetch_daily_trend()
 
     return render(request, 'insights.html', {
+        'daily_trend': daily_trend,
         'chart_json': chart_json,  # JSON-encoded data
         'ibft_card': ibft_data,
         'coc_card': coc_data,

@@ -1,0 +1,29 @@
+[
+  {
+    "rows": 100000,
+    "postgres_sql_s": 0.202,
+    "pandas_s": 0.07,
+    "pandas_incl_fetch_s": 0.643,
+    "rowwise_python_s": 0.96,
+    "groups": 549,
+    "max_abs_diff_pkr": 0.0
+  },
+  {
+    "rows": 1000000,
+    "postgres_sql_s": 2.419,
+    "pandas_s": 0.656,
+    "pandas_incl_fetch_s": 6.555,
+    "rowwise_python_s": 10.05,
+    "groups": 568,
+    "max_abs_diff_pkr": 0.01
+  },
+  {
+    "rows": 2000000,
+    "postgres_sql_s": 2.753,
+    "pandas_s": 1.152,
+    "pandas_incl_fetch_s": 13.052,
+    "rowwise_python_s": 18.78,
+    "groups": 568,
+    "max_abs_diff_pkr": 0.0
+  }
+]

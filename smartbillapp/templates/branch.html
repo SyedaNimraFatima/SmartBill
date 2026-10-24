@@ -816,6 +816,9 @@
              <i class="fas fa-chart-bar"></i>
              Insights
             </a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
+            </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
                 <i class="fas fa-cogs"></i>
                 Settings

@@ -1,0 +1,427 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictive Analytics</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #7c3aed;
+            --primary-dark: #6d28d9;
+            --primary-light: #ede9fe;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --bg-light: #f8fafc;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+            /* chart series (fixed order: one colour per product, never re-assigned) */
+            --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100;
+            --good: #0f9d58; --bad: #d93025;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0; display: flex; min-height: 100vh;
+            background: var(--bg-light); color: var(--text-dark); line-height: 1.5;
+        }
+        /* ---- sidebar (same look as the rest of SmartBill) ---- */
+        .sidebar {
+            width: 250px; flex-shrink: 0; position: sticky; top: 0; height: 100vh;
+            background: linear-gradient(180deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: #fff; display: flex; flex-direction: column;
+        }
+        .sidebar-header { padding: 24px 20px; background: rgba(255,255,255,.1); border-bottom: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; }
+        .sidebar-header img { height: 30px; margin-right: 12px; }
+        .sidebar-header span { font-size: 22px; font-weight: 600; }
+        .nav-menu { flex: 1; padding: 16px 0; }
+        .nav-menu a { display: flex; align-items: center; padding: 12px 20px; color: rgba(255,255,255,.9); text-decoration: none; border-radius: 0 25px 25px 0; margin: 2px 16px 2px 0; font-weight: 500; transition: all .2s ease; }
+        .nav-menu a:hover { background: rgba(255,255,255,.15); color: #fff; transform: translateX(4px); }
+        .nav-menu a.active { background: rgba(255,255,255,.2); color: #fff; font-weight: 600; }
+        .nav-menu i { margin-right: 12px; width: 20px; text-align: center; }
+        .sidebar-footer { padding: 16px 0; background: rgba(255,255,255,.05); border-top: 1px solid rgba(255,255,255,.1); text-align: center; }
+        .sidebar-footer a { color: rgba(255,255,255,.9); text-decoration: none; display: block; padding: 8px 20px; }
+        .user-info { padding: 8px 20px; font-size: 13px; color: rgba(255,255,255,.7); }
+
+        /* ---- page ---- */
+        .main-content { flex: 1; min-width: 0; padding: 24px; }
+        .page-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 20px 28px; color: #fff; border-radius: 12px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .page-header h2 { margin: 0; font-size: 1.6rem; font-weight: 600; }
+        .page-header .meta { font-size: 13px; opacity: .9; text-align: right; }
+        .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.2); margin-left: 6px; }
+
+        .section { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; box-shadow: var(--card-shadow); padding: 20px 24px; margin-bottom: 24px; }
+        .section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+        .section h3 { margin: 0; font-size: 1.15rem; font-weight: 650; }
+        .section .sub { margin: 2px 0 0; color: var(--text-light); font-size: 13.5px; max-width: 760px; }
+
+        .seg-control { display: inline-flex; background: var(--bg-light); border: 1px solid var(--border-color); border-radius: 8px; padding: 3px; flex-wrap: wrap; }
+        .seg-control button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--text-light); cursor: pointer; }
+        .seg-control button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 2px rgba(0,0,0,.08); font-weight: 600; }
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .tile { border: 1px solid var(--border-color); border-radius: 10px; padding: 12px 14px; }
+        .tile .label { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+        .tile .value { font-size: 1.45rem; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: 2px; }
+        .tile .note { font-size: 12.5px; color: var(--text-light); }
+        .up { color: var(--good); } .down { color: var(--bad); }
+
+        .grid-2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; }
+        @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+        .chart { width: 100%; height: 340px; }
+
+        table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        table.data th { text-align: left; font-weight: 600; color: var(--text-light); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 8px 10px; border-bottom: 1px solid var(--border-color); white-space: nowrap; }
+        table.data td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+        table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+        table.data tr.best td { background: var(--primary-light); font-weight: 600; }
+        .table-wrap { overflow-x: auto; }
+
+        .seg-cards { display: grid; gap: 10px; }
+        .seg-card { border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 12px; display: grid; grid-template-columns: 12px 1fr; gap: 10px; }
+        .seg-card .swatch { width: 12px; height: 12px; border-radius: 3px; margin-top: 4px; }
+        .seg-card .name { font-weight: 600; font-size: 14px; }
+        .seg-card .stats { font-size: 12.5px; color: var(--text-light); }
+        .mixbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 6px; gap: 2px; background: #fff; }
+        .mixbar span { display: block; height: 100%; }
+        .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-light); margin-top: 8px; }
+        .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+        .reason { font-size: 13px; }
+        .badge-type { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: var(--text-light); white-space: nowrap; }
+        .btn-outline { border: 1px solid var(--primary-color); color: var(--primary-dark); background: #fff; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: 600; text-decoration: none; }
+        .btn-outline:hover { background: var(--primary-light); color: var(--primary-dark); }
+        .eval { background: var(--bg-light); border-radius: 10px; padding: 12px 14px; font-size: 13px; margin-top: 16px; }
+        .eval h4 { font-size: 13px; margin: 0 0 6px; font-weight: 650; }
+        .empty { text-align: center; padding: 60px 20px; }
+        .empty code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+        details summary { cursor: pointer; color: var(--primary-dark); font-weight: 600; font-size: 13px; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <div class="sidebar-header">
+        <img src="{% static 'Images/Logo.png' %}" alt="SmartBill Logo">
+        <span>SmartBill</span>
+    </div>
+    <nav class="nav-menu">
+        <a href="{% url 'home' %}"><i class="fas fa-home"></i> Home</a>
+        <a href="{% url 'voucher' %}"><i class="fas fa-file-alt"></i> Voucher</a>
+        <a href="{% url 'invoice_index_view' %}"><i class="fas fa-file-invoice"></i> PDF Generation</a>
+        <a href="{% url 'insights' %}"><i class="fas fa-chart-bar"></i> Insights</a>
+        <a href="{% url 'predictive_analytics' %}" class="active"><i class="fas fa-brain"></i> Predictive Analytics</a>
+        <a href="{% url 'settings' %}"><i class="fas fa-cogs"></i> Settings</a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="{% url 'logout_view' %}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        <div class="user-info">{% if authenticated_user %}{{ authenticated_user }}{% else %}No user logged in{% endif %}</div>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h2>Predictive Analytics</h2>
+        {% if has_data %}
+        <div class="meta">
+            Data: {{ meta.n_transactions|floatformat:"0g" }} transactions · {{ meta.n_companies }} companies · {{ meta.n_months }} months
+            <span class="pill">{% if meta.source == 'synthetic' %}Synthetic demo data{% else %}Uploaded history{% endif %}</span><br>
+            Models trained {{ meta.generated_at|slice:":10" }} {{ meta.generated_at|slice:"11:16" }} UTC
+        </div>
+        {% endif %}
+    </div>
+
+{% if not has_data %}
+    <div class="section empty">
+        <i class="fas fa-brain fa-2x" style="color: var(--primary-color)"></i>
+        <h3 class="mt-3">No trained models yet</h3>
+        <p class="sub mx-auto">Run <code>python manage.py ml_train</code> to train the forecasting, segmentation
+            and anomaly models. Until six months of uploads have been collected, the demo uses synthetic data
+            (<code>python manage.py generate_synthetic_data</code>).</p>
+    </div>
+{% else %}
+
+    <!-- ===================== 1. FORECAST ===================== -->
+    <div class="section">
+        <div class="section-head">
+            <div>
+                <h3><i class="fas fa-chart-line me-2" style="color: var(--primary-color)"></i>Next-month forecast · <span id="fc-month"></span></h3>
+                <p class="sub">Daily volume per product with a forecast for the coming month. Four models are compared on
+                    the last six months (train on everything before a month, predict that month); the most accurate one per product is used.</p>
+            </div>
+            <div class="controls">
+                <div class="seg-control" id="fc-target"></div>
+                <div class="seg-control" id="fc-product"></div>
+            </div>
+        </div>
+        <div class="tiles" id="fc-tiles"></div>
+        <div class="grid-2">
+            <div>
+                <div id="fc-chart" class="chart" role="img" aria-label="Daily history and forecast"></div>
+            </div>
+            <div>
+                <div class="table-wrap">
+                    <table class="data" id="fc-backtest">
+                        <thead><tr><th>Model</th><th class="num">Monthly error (MAPE)</th><th class="num">Daily error (WAPE)</th></tr></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p class="sub mt-2" style="font-size: 12.5px">Highlighted row = model used. MAPE = average % error of the monthly total;
+                    WAPE = total absolute daily error ÷ total volume. Interval = ±80th percentile of the model's backtest errors.</p>
+                <div id="fc-monthly" style="height: 170px"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== 2. SEGMENTS ===================== -->
+    <div class="section">
+        <div class="section-head">
+            <div>
+                <h3><i class="fas fa-users me-2" style="color: var(--primary-color)"></i>Customer segments</h3>
+                <p class="sub">Companies clustered with K-Means on 10 behavioural features (volume, ticket size, product mix,
+                    regularity, growth, month-end concentration). <span id="seg-k"></span></p>
+            </div>
+        </div>
+        <div class="grid-2">
+            <div>
+                <div id="seg-chart" class="chart" style="height: 380px" role="img" aria-label="Segment map"></div>
+            </div>
+            <div>
+                <div class="seg-cards" id="seg-cards"></div>
+                <div class="legend" id="mix-legend"></div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3 mb-2 flex-wrap gap-2">
+            <strong style="font-size: 14px">Companies by segment</strong>
+            <select id="seg-filter" class="form-select form-select-sm" style="max-width: 360px"></select>
+        </div>
+        <div class="table-wrap" style="max-height: 320px; overflow-y: auto">
+            <table class="data" id="seg-table">
+                <thead><tr><th>Code</th><th>Company</th><th>Segment</th><th class="num">Txn / month</th><th class="num">Avg ticket (PKR)</th><th class="num">Growth / month</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div id="seg-eval"></div>
+    </div>
+
+    <!-- ===================== 3. ANOMALIES ===================== -->
+    <div class="section">
+        <div class="section-head">
+            <div>
+                <h3><i class="fas fa-triangle-exclamation me-2" style="color: var(--primary-color)"></i>Anomaly alerts · <span id="an-month"></span></h3>
+                <p class="sub">Every transaction in the latest month is scored by an Isolation Forest against the same company's
+                    previous months. Flagged transactions are grouped into one alert per company, day and product.</p>
+            </div>
+            <a class="btn-outline" href="{% url 'anomalies_csv' %}"><i class="fas fa-download me-1"></i> Download alerts (CSV)</a>
+        </div>
+        <div class="tiles" id="an-tiles"></div>
+        <div class="table-wrap" style="max-height: 460px; overflow-y: auto">
+            <table class="data" id="an-table">
+                <thead><tr><th>#</th><th>Company</th><th>Product</th><th>Date</th><th class="num">Amount (PKR)</th><th class="num">Typical (PKR)</th><th class="num">Txns</th><th>Why it was flagged</th></tr></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <div id="an-eval"></div>
+    </div>
+
+    {{ forecast|json_script:"fc-data" }}
+    {{ segments|json_script:"seg-data" }}
+    {{ anomalies|json_script:"an-data" }}
+{% endif %}
+</div>
+
+{% if has_data %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+(function () {
+    const FC = JSON.parse(document.getElementById('fc-data').textContent);
+    const SEG = JSON.parse(document.getElementById('seg-data').textContent);
+    const AN = JSON.parse(document.getElementById('an-data').textContent);
+    const css = getComputedStyle(document.documentElement);
+    const SERIES = ['--s1', '--s2', '--s3', '--s4'].map(v => css.getPropertyValue(v).trim());
+    const PRODUCTS = ['IBFT', 'COC', 'BCHQ', 'CHEQUE OUTSOURCING'];
+    const PCOLOR = Object.fromEntries(PRODUCTS.map((p, i) => [p, SERIES[i]]));
+    const INK = '#1e293b', INK2 = '#64748b', GRID = '#eef2f6';
+    const MODEL_LABEL = {seasonal_naive: 'Seasonal naive (baseline)', ets: 'Holt-Winters, daily', ets_monthly: 'Holt-Winters, monthly totals', gbm_calendar: 'Gradient boosting + calendar'};
+    const fmt = (v, d = 0) => v == null ? '–' : Number(v).toLocaleString('en-US', {maximumFractionDigits: d, minimumFractionDigits: d});
+    const compact = v => {
+        const a = Math.abs(v);
+        if (a >= 1e9) return (v / 1e9).toFixed(2) + 'bn';
+        if (a >= 1e6) return (v / 1e6).toFixed(1) + 'm';
+        if (a >= 1e4) return (v / 1e3).toFixed(1) + 'k';
+        return fmt(v);
+    };
+    const pct = (v, d = 1) => v == null ? '–' : (v * 100).toFixed(d) + '%';
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+    const baseLayout = (extra = {}) => Object.assign({
+        margin: {l: 56, r: 12, t: 10, b: 36}, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+        font: {family: getComputedStyle(document.body).fontFamily, size: 12, color: INK2},
+        xaxis: {gridcolor: GRID, linecolor: '#e2e8f0', zeroline: false},
+        yaxis: {gridcolor: GRID, linecolor: '#e2e8f0', zeroline: false, rangemode: 'tozero'},
+        hoverlabel: {bgcolor: '#fff', bordercolor: '#e2e8f0', font: {color: INK}},
+        showlegend: false,
+    }, extra);
+    const CFG = {displayModeBar: false, responsive: true};
+
+    // ------------------------------------------------------------ forecast
+    const state = {target: 'count', product: PRODUCTS.find(p => FC.targets.count[p]) || Object.keys(FC.targets.count)[0]};
+    document.getElementById('fc-month').textContent = new Date(FC.horizon_month + '-01T00:00:00')
+        .toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+
+    function buttons(el, items, key) {
+        el.innerHTML = items.map(([v, l]) => `<button data-v="${esc(v)}" class="${state[key] === v ? 'on' : ''}">${esc(l)}</button>`).join('');
+        el.querySelectorAll('button').forEach(b => b.onclick = () => { state[key] = b.dataset.v; renderForecast(); });
+    }
+
+    function renderForecast() {
+        buttons(document.getElementById('fc-target'), [['count', 'Transactions'], ['amount', 'Amount (PKR)']], 'target');
+        buttons(document.getElementById('fc-product'), Object.keys(FC.targets[state.target]).map(p => [p, p === 'CHEQUE OUTSOURCING' ? 'Cheque outs.' : p]), 'product');
+        const d = FC.targets[state.target][state.product];
+        const isAmt = state.target === 'amount';
+        const unit = isAmt ? 'PKR ' : '';
+        const ch = d.change_vs_last_month;
+        document.getElementById('fc-tiles').innerHTML = `
+            <div class="tile"><div class="label">Forecast ${isAmt ? 'amount' : 'transactions'}</div>
+                <div class="value">${unit}${compact(d.forecast_total)}</div><div class="note">${state.product}, whole month</div></div>
+            <div class="tile"><div class="label">80% interval</div>
+                <div class="value" style="font-size:1.15rem">${unit}${compact(d.interval_80[0])} – ${compact(d.interval_80[1])}</div><div class="note">from backtest errors</div></div>
+            <div class="tile"><div class="label">vs last month</div>
+                <div class="value ${ch >= 0 ? 'up' : 'down'}">${ch >= 0 ? '▲' : '▼'} ${pct(Math.abs(ch))}</div><div class="note">last month: ${unit}${compact(d.last_month_actual)}</div></div>
+            <div class="tile"><div class="label">Model used</div>
+                <div class="value" style="font-size:1rem; margin-top:6px">${esc(d.model_label)}</div><div class="note">backtest MAPE ${pct(d.backtest[d.model].month_mape)}</div></div>`;
+
+        const color = PCOLOR[state.product] || SERIES[0];
+        const fd = d.forecast.dates;
+        const hov = isAmt ? 'PKR %{y:,.0f}' : '%{y:,.0f} txns';
+        Plotly.react('fc-chart', [
+            {x: fd, y: d.forecast.hi, mode: 'lines', line: {width: 0}, hoverinfo: 'skip', showlegend: false},
+            {x: fd, y: d.forecast.lo, mode: 'lines', line: {width: 0}, fill: 'tonexty', fillcolor: 'rgba(124,58,237,0.14)', hoverinfo: 'skip', name: '80% band'},
+            {x: d.history.dates, y: d.history.values, mode: 'lines', name: 'Actual', line: {color, width: 2},
+             hovertemplate: `%{x|%a %d %b}<br>Actual: ${hov}<extra></extra>`},
+            {x: fd, y: d.forecast.values, mode: 'lines', name: 'Forecast', line: {color: '#7c3aed', width: 2, dash: 'dot'},
+             hovertemplate: `%{x|%a %d %b}<br>Forecast: ${hov}<extra></extra>`},
+        ], baseLayout({
+            hovermode: 'x unified', showlegend: true,
+            legend: {orientation: 'h', x: 0, y: 1.1, font: {size: 12, color: INK2}},
+            yaxis: {gridcolor: GRID, zeroline: false, rangemode: 'tozero', tickformat: isAmt ? '.2s' : ',d'},
+            shapes: [{type: 'line', x0: fd[0], x1: fd[0], yref: 'paper', y0: 0, y1: 1, line: {color: '#cbd5e1', width: 1, dash: 'dash'}}],
+            annotations: [{x: fd[0], y: 1, yref: 'paper', text: 'forecast →', showarrow: false, xanchor: 'left', font: {size: 11, color: INK2}}],
+        }), CFG);
+
+        const tb = document.querySelector('#fc-backtest tbody');
+        tb.innerHTML = Object.keys(MODEL_LABEL).filter(m => d.backtest[m]).map(m => `
+            <tr class="${m === d.model ? 'best' : ''}"><td>${MODEL_LABEL[m]}</td>
+            <td class="num">${pct(d.backtest[m].month_mape)}</td><td class="num">${pct(d.backtest[m].daily_wape)}</td></tr>`).join('');
+
+        const mh = d.monthly_history;
+        Plotly.react('fc-monthly', [
+            {x: mh.months.concat([FC.horizon_month]), y: mh.values.concat([d.forecast_total]), type: 'bar',
+             marker: {color: mh.values.map(() => color).concat(['#7c3aed'])},
+             hovertemplate: `%{x}<br>${isAmt ? 'PKR %{y:,.0f}' : '%{y:,.0f} txns'}<extra></extra>`},
+        ], baseLayout({margin: {l: 48, r: 8, t: 24, b: 28}, bargap: 0.25,
+            title: {text: 'Monthly totals (purple = forecast)', font: {size: 12, color: INK2}, x: 0, xanchor: 'left'},
+            yaxis: {gridcolor: GRID, zeroline: false, tickformat: '.2s'}}), CFG);
+    }
+    renderForecast();
+
+    // ------------------------------------------------------------ segments
+    const SEG_COLORS = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'];
+    const SYMBOLS = ['circle', 'square', 'triangle-up', 'diamond', 'triangle-down', 'cross', 'x', 'star'];
+    const segNames = SEG.segments.map(s => s.name);
+    const segColor = Object.fromEntries(SEG.segments.map((s, i) => [s.name, SEG_COLORS[i % 8]]));
+    const segSym = Object.fromEntries(SEG.segments.map((s, i) => [s.name, SYMBOLS[i % 8]]));
+    const sil = SEG.k_scores[String(SEG.k)].silhouette;
+    document.getElementById('seg-k').textContent = `k = ${SEG.k} chosen by silhouette score (${sil.toFixed(2)}).`;
+
+    Plotly.react('seg-chart', SEG.segments.map(s => {
+        const pts = SEG.companies.filter(c => c.segment === s.name);
+        return {
+            x: pts.map(c => c.pc1), y: pts.map(c => c.pc2), mode: 'markers', type: 'scatter', name: s.name,
+            marker: {size: 9, color: segColor[s.name], symbol: segSym[s.name], line: {color: '#fff', width: 1}},
+            text: pts.map(c => `<b>${esc(c.company_name)}</b> (${c.company_code})<br>${esc(s.name)}<br>${fmt(c.txn_per_month)} txns / month · avg PKR ${compact(c.avg_ticket)}`),
+            hovertemplate: '%{text}<extra></extra>',
+        };
+    }), baseLayout({
+        margin: {l: 48, r: 12, t: 10, b: 40}, hovermode: 'closest',
+        xaxis: {title: {text: `Component 1 (${pct(SEG.pca_explained_variance[0], 0)} of variance)`, font: {size: 12}}, gridcolor: GRID, zeroline: false},
+        yaxis: {title: {text: `Component 2 (${pct(SEG.pca_explained_variance[1], 0)})`, font: {size: 12}}, gridcolor: GRID, zeroline: false},
+    }), CFG);
+
+    document.getElementById('seg-cards').innerHTML = SEG.segments.map(s => `
+        <div class="seg-card">
+            <div class="swatch" style="background:${segColor[s.name]}"></div>
+            <div>
+                <div class="name">${esc(s.name)}</div>
+                <div class="stats">${s.size} companies · <b>${pct(s.amount_share)}</b> of amount · ${fmt(s.txn_per_month)} txns/month ·
+                    avg PKR ${compact(s.avg_ticket)} · ${s.growth_pct_per_month >= 0 ? '+' : ''}${s.growth_pct_per_month.toFixed(1)}%/month</div>
+                <div class="mixbar" title="Product mix">${PRODUCTS.map(p => `<span style="width:${(s.mix[p] * 100).toFixed(1)}%;background:${PCOLOR[p]}" title="${p}: ${pct(s.mix[p], 0)}"></span>`).join('')}</div>
+            </div>
+        </div>`).join('');
+    document.getElementById('mix-legend').innerHTML = 'Product mix: ' + PRODUCTS.map(p => `<span><i style="background:${PCOLOR[p]}"></i>${p}</span>`).join('');
+
+    const sel = document.getElementById('seg-filter');
+    sel.innerHTML = '<option value="">All segments</option>' + segNames.map(n => `<option>${esc(n)}</option>`).join('');
+    function renderSegTable() {
+        const rows = SEG.companies.filter(c => !sel.value || c.segment === sel.value)
+            .sort((a, b) => b.total_amount - a.total_amount);
+        document.querySelector('#seg-table tbody').innerHTML = rows.map(c => `
+            <tr><td>${esc(c.company_code)}</td><td>${esc(c.company_name)}</td>
+            <td><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${segColor[c.segment]};margin-right:6px"></i>${esc(c.segment)}</td>
+            <td class="num">${fmt(c.txn_per_month)}</td><td class="num">${fmt(c.avg_ticket)}</td>
+            <td class="num">${((Math.exp(c.growth) - 1) * 100).toFixed(1)}%</td></tr>`).join('');
+    }
+    sel.onchange = renderSegTable;
+    renderSegTable();
+
+    if (SEG.ground_truth_eval) {
+        const g = SEG.ground_truth_eval;
+        document.getElementById('seg-eval').innerHTML = `<div class="eval"><h4>Validation against hidden personas (synthetic data only)</h4>
+            The generator assigns every company one of ${g.n_personas} hidden behaviour personas that the model never sees.
+            Agreement between clusters and personas: Adjusted Rand Index <b>${g.adjusted_rand_index.toFixed(2)}</b>,
+            Normalised Mutual Information <b>${g.normalized_mutual_info.toFixed(2)}</b> (1.0 = perfect).</div>`;
+    }
+
+    // ------------------------------------------------------------ anomalies
+    document.getElementById('an-month').textContent = new Date(AN.month + '-01T00:00:00')
+        .toLocaleDateString('en-US', {month: 'long', year: 'numeric'});
+    document.getElementById('an-tiles').innerHTML = `
+        <div class="tile"><div class="label">Transactions scored</div><div class="value">${fmt(AN.n_scored)}</div><div class="note">latest uploaded month</div></div>
+        <div class="tile"><div class="label">Flagged</div><div class="value">${fmt(AN.n_flagged)}</div><div class="note">top ${pct(AN.contamination)} by anomaly score</div></div>
+        <div class="tile"><div class="label">Alerts</div><div class="value">${fmt(AN.n_alerts)}</div><div class="note">company × day × product</div></div>
+        <div class="tile"><div class="label">Flagged amount</div><div class="value">PKR ${compact(AN.flagged_amount)}</div><div class="note">sum of flagged transactions</div></div>`;
+    document.querySelector('#an-table tbody').innerHTML = AN.top.map((r, i) => `
+        <tr><td>${i + 1}</td>
+            <td><b>${esc(r.company_code)}</b><br><span style="color:${INK2};font-size:12.5px">${esc(r.company_name)}</span></td>
+            <td><span class="badge-type">${esc(r.payment_mode)}</span></td>
+            <td style="white-space:nowrap">${esc(r.transaction_date)}</td>
+            <td class="num">${fmt(r.n_transactions > 1 ? r.alert_amount : r.amount)}</td>
+            <td class="num">${fmt(r.typical_amount)}</td>
+            <td class="num">${fmt(r.n_transactions)}</td>
+            <td class="reason">${esc(r.reason)}</td></tr>`).join('');
+
+    if (AN.evaluation) {
+        const e = AN.evaluation, f = e.isolation_forest, z = e.zscore_rule;
+        const types = Object.entries(e.recall_by_type).map(([t, v]) =>
+            `<tr><td>${esc(t.replace('_', ' '))}</td><td class="num">${v.n}</td><td class="num">${pct(v.zscore_rule, 0)}</td><td class="num">${pct(v.isolation_forest, 0)}</td></tr>`).join('');
+        document.getElementById('an-eval').innerHTML = `<div class="eval"><h4>Evaluation on injected anomalies (synthetic data only)</h4>
+            ${fmt(e.n_true_anomalies)} labelled anomalies hidden in ${fmt(e.n_transactions)} transactions over ${e.months.length} months.
+            <div class="row mt-2 g-3">
+              <div class="col-lg-6"><table class="data"><thead><tr><th>Method</th><th class="num">ROC-AUC</th><th class="num">Precision</th><th class="num">Recall</th></tr></thead>
+                <tbody><tr><td>Baseline: robust z-score &gt; 3.5</td><td class="num">${z.roc_auc.toFixed(3)}</td><td class="num">${pct(z.precision)}</td><td class="num">${pct(z.recall)}</td></tr>
+                <tr class="best"><td>Isolation Forest</td><td class="num">${f.roc_auc.toFixed(3)}</td><td class="num">${pct(f.precision)}</td><td class="num">${pct(f.recall)}</td></tr></tbody></table></div>
+              <div class="col-lg-6"><table class="data"><thead><tr><th>Anomaly type</th><th class="num">n</th><th class="num">z-score recall</th><th class="num">IForest recall</th></tr></thead>
+                <tbody>${types}</tbody></table></div>
+            </div></div>`;
+    }
+})();
+</script>
+{% endif %}
+</body>
+</html>

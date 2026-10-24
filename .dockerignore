@@ -1,0 +1,20 @@
+# Keep secrets, local environments and generated data out of the Docker image.
+.env
+.env.*
+.git/
+.gitignore
+venv/
+smartenv/
+SmartBillenv/
+__pycache__/
+*.pyc
+.pytest_cache/
+db.sqlite3
+*.sqlite3
+media/
+sent_emails/
+ml_store/
+*.log
+*.xlsx
+screenshots/
+Claude outputs/

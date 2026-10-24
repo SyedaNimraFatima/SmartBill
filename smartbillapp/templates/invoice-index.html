@@ -8,7 +8,7 @@
 
     <!-- Bootstrap and Font Awesome -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>
         :root {
             --primary-color: #7c3aed;
@@ -560,17 +560,85 @@
 /* Send Email Button */
 .btn-send-email {
     background-color: white !important;
-    color: black !important;
-    border: 1px solid black;
+    color: #6d28d9 !important;
+    border: 1px solid #7c3aed;
     transition: background-color 0.3s ease, transform 0.2s ease;
 }
 
 .btn-send-email:hover {
-    background-color: #f0f0f0 !important;
+    background-color: #ede9fe !important;
     transform: scale(1.05);
 }
 
+.invoice-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.invoice-actions form { margin: 0; }
 
+/* Send-email dialog */
+.email-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: none;
+    align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+.email-overlay.open { display: flex; }
+.email-dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 560px; max-height: 92vh;
+    overflow-y: auto; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.email-dialog header { background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff;
+    padding: 16px 20px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+.email-dialog header h5 { margin: 0; font-weight: 600; color: #fff; }
+.email-dialog header button { background: rgba(255, 255, 255, .15); border: 0; color: #fff; width: 32px; height: 32px;
+    border-radius: 50%; font-size: 20px; line-height: 1; cursor: pointer; }
+.email-dialog .body { padding: 18px 20px; }
+.email-dialog label { font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 4px; display: block; }
+.email-dialog .form-control { margin-bottom: 12px; font-size: 14px; }
+.email-dialog .attachment { display: flex; align-items: center; gap: 8px; background: #f5f3ff; color: #5b21b6;
+    border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+.email-dialog .hint { font-size: 12px; color: #64748b; margin-top: -8px; margin-bottom: 12px; }
+.email-dialog footer { padding: 12px 20px 18px; display: flex; justify-content: flex-end; gap: 10px; }
+.email-dialog .btn-primary-p { background: #7c3aed; color: #fff; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; }
+.email-dialog .btn-primary-p:hover { background: #6d28d9; }
+.email-dialog .btn-primary-p:disabled { opacity: .6; }
+.email-dialog .btn-cancel { background: #f1f5f9; color: #334155; border: 0; border-radius: 8px; padding: 8px 18px; font-weight: 600; }
+.email-status { display: none; border-radius: 8px; padding: 10px 12px; font-size: 13.5px; margin-bottom: 12px; }
+.email-status.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.email-status.warn { display: block; background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.email-status.err { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.email-dialog .message-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.email-dialog .message-head label { margin-bottom: 0; }
+.btn-ai-draft { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; border-radius: 8px;
+    padding: 4px 12px; font-size: 13px; font-weight: 600; }
+.btn-ai-draft:hover { background: #ede9fe; }
+.btn-ai-draft:disabled { opacity: .6; }
+
+
+    
+        /* ---- PDF Generation table: one continuous header, columns aligned ---- */
+        .voucher-table thead tr { background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%); }
+        .voucher-table th { background: transparent !important; }
+        .voucher-table th::before, .voucher-table th::after { display: none !important; }
+        .voucher-table .col-code { width: 40%; text-align: left; font-weight: 500; }
+        .voucher-table .col-preview { width: 20%; text-align: center; }
+        .voucher-table .col-actions { width: 40%; text-align: right; }
+        .invoice-actions { justify-content: flex-end; flex-wrap: nowrap; }
+
+        /* ---- one button style for Preview / Download PDF / Send Email ---- */
+        .voucher-table .btn-preview,
+        .voucher-table .btn-download,
+        .voucher-table .btn-send-email {
+            display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+            min-width: 128px; height: 34px; padding: 0 14px;
+            border: 0 !important; border-radius: 8px; font-size: 0.85rem; font-weight: 600;
+            color: #fff !important; box-shadow: 0 1px 2px rgba(15, 23, 42, .12);
+            transition: background-color .2s ease, transform .15s ease, box-shadow .2s ease;
+        }
+        .voucher-table .btn-preview { background-color: #7c3aed !important; }
+        .voucher-table .btn-preview:hover { background-color: #6d28d9 !important; }
+        .voucher-table .btn-download { background-color: #2563eb !important; }
+        .voucher-table .btn-download:hover { background-color: #1d4ed8 !important; }
+        .voucher-table .btn-send-email { background-color: #0f766e !important; }
+        .voucher-table .btn-send-email:hover { background-color: #115e59 !important; }
+        .voucher-table .btn-preview:hover,
+        .voucher-table .btn-download:hover,
+        .voucher-table .btn-send-email:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15, 23, 42, .15); }
+        @media (max-width: 900px) {
+            .invoice-actions { flex-wrap: wrap; }
+        }
     </style>
 </head>
 <body>
@@ -587,6 +655,9 @@
             <a href="{% url 'invoice_index_view' %}" class="{% if request.resolver_match.url_name == 'invoice_index_view' %}active{% endif %}"><i class="fas fa-file-invoice"></i>   PDF Generation
             </a>
             <a href="{% url 'insights' %}" class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}"><i class="fas fa-chart-bar"></i>   Insights</a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
+            </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}"><i class="fas fa-cogs"></i>   Settings</a>
         </nav>
 
@@ -603,7 +674,7 @@
     <!-- Main Content -->
     <div class="main-content">
         <div class="table-header">
-            <h2>Cummulative Invoices</h2>
+            <h2>Cumulative Invoices</h2>
             <div class="table-header-sub-contents">
                 <button class="export-btn download-bulk-email">
                     <i class="fas fa-download"></i> Download Bulk Email Files
@@ -616,26 +687,28 @@
         <table class="voucher-table">
             <thead>
                 <tr>
-                    <th>Company Code</th>
-                    <th>Preview</th>
-                    <th>Actions</th>
+                    <th class="col-code">Company Code</th>
+                    <th class="col-preview">Preview</th>
+                    <th class="col-actions">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for transaction in transactions %}
                 <tr>
-                    <td>{{ transaction.company_code }}</td>
-                    <td>
-                        <button class="btn btn-preview btn-sm" onclick="previewInvoice('{{ transaction.company_code }}')">Preview</button>
+                    <td class="col-code">{{ transaction.company_code }}</td>
+                    <td class="col-preview">
+                        <button class="btn btn-preview btn-sm" onclick="previewInvoice('{{ transaction.company_code }}')"><i class="fas fa-eye me-1"></i>Preview</button>
                     </td>
-                    <td>
-                        <div class="mb-3">
+                    <td class="col-actions">
+                        <div class="invoice-actions">
                             <form action="{% url 'download_pdf' %}" method="get">
                                 <input type="hidden" name="company_code" value="{{ transaction.company_code }}">
-                                <button type="submit" class="btn btn-download btn-sm">Download PDF</button>
+                                <button type="submit" class="btn btn-download btn-sm"><i class="fas fa-download me-1"></i>Download PDF</button>
                             </form>
+                            <button type="button" class="btn btn-send-email btn-sm" onclick="openEmailDialog('{{ transaction.company_code }}')">
+                                <i class="fas fa-paper-plane me-1"></i>Send Email
+                            </button>
                         </div>
-                     <!--   <button type="button" class="btn btn-send-email btn-sm" data-company-code="{{ transaction.company_code }}">Send Email</button> -->
                     </td>
                 </tr>
                 {% empty %}
@@ -707,6 +780,151 @@
     document.querySelector('.download-bulk-email').addEventListener('click', function () {
     window.location.href = "{% url 'download_bulk_emails' %}";
     });
+    </script>
+
+    <!-- Send invoice by email -->
+    <div class="email-overlay" id="emailOverlay" role="dialog" aria-modal="true" aria-labelledby="emailTitle">
+        <div class="email-dialog">
+            <header>
+                <h5 id="emailTitle">Email invoice</h5>
+                <button type="button" onclick="closeEmailDialog()" aria-label="Close">&times;</button>
+            </header>
+            <form id="emailForm" onsubmit="sendInvoiceEmail(event)">
+                {% csrf_token %}
+                <div class="body">
+                    <div class="email-status" id="emailStatus"></div>
+                    <div class="attachment"><i class="fas fa-file-pdf"></i> <span id="emailAttachment">Invoice.pdf</span></div>
+                    <label for="emailTo">To</label>
+                    <input type="text" id="emailTo" class="form-control" placeholder="accounts@company.com" required>
+                    <div class="hint">Separate several addresses with commas. The address is remembered for this company on this computer.</div>
+                    <label for="emailCc">Cc <span class="text-muted fw-normal">(optional)</span></label>
+                    <input type="text" id="emailCc" class="form-control">
+                    <label for="emailSubject">Subject</label>
+                    <input type="text" id="emailSubject" class="form-control" required>
+                    <div class="message-head">
+                        <label for="emailMessage">Message</label>
+                        <button type="button" class="btn-ai-draft" id="aiDraftBtn" onclick="draftWithAI()"
+                                title="A local AI model (Ollama) writes the message from this invoice's figures and the ML insights">
+                            &#10024; Draft with AI</button>
+                    </div>
+                    <textarea id="emailMessage" class="form-control" rows="7"></textarea>
+                    <div class="hint" id="aiDraftHint" style="margin-top: -6px">Review the AI draft before sending.</div>
+                </div>
+                <footer>
+                    <button type="button" class="btn-cancel" onclick="closeEmailDialog()">Cancel</button>
+                    <button type="submit" class="btn-primary-p" id="emailSend"><i class="fas fa-paper-plane me-1"></i> Send</button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let emailCompany = null;
+        function readAddressBook() {
+            try { return JSON.parse(localStorage.getItem('smartbillInvoiceEmails') || '{}'); } catch (e) { return {}; }
+        }
+        function openEmailDialog(code) {
+            emailCompany = code;
+            const status = document.getElementById('emailStatus');
+            status.className = 'email-status'; status.textContent = '';
+            document.getElementById('emailAttachment').textContent = 'Invoice_' + code + '.pdf';
+            document.getElementById('emailTo').value = readAddressBook()[code] || '';
+            document.getElementById('emailCc').value = '';
+            document.getElementById('emailSubject').value = 'AT Commission Charges Invoice - ' + code;
+            document.getElementById('emailMessage').value =
+                'Dear Sir/Madam,\n\n' +
+                'Please find attached the AT Commission Charges invoice for company code ' + code + '.\n\n' +
+                'Kindly arrange payment within three working days. In case of no response, the amount ' +
+                'will be recovered from your account.\n\n' +
+                'Kind regards,\nSmartBill\ninimrasyed@gmail.com';
+            document.getElementById('emailSend').disabled = false;
+            document.getElementById('emailSend').innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send';
+            document.getElementById('aiDraftHint').style.display = 'none';
+            document.getElementById('emailOverlay').classList.add('open');
+            setTimeout(() => document.getElementById('emailTo').focus(), 50);
+        }
+        function closeEmailDialog() {
+            document.getElementById('emailOverlay').classList.remove('open');
+        }
+        document.getElementById('emailOverlay').addEventListener('click', e => {
+            if (e.target.id === 'emailOverlay') closeEmailDialog();
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEmailDialog(); });
+
+        function draftWithAI() {
+            const btn = document.getElementById('aiDraftBtn');
+            const status = document.getElementById('emailStatus');
+            const hint = document.getElementById('aiDraftHint');
+            const box = document.getElementById('emailMessage');
+            const before = box.value;
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Writing...';
+            status.className = 'email-status'; status.textContent = '';
+            box.disabled = true;
+            fetch("{% url 'ai_draft_email' %}", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json',
+                          'X-CSRFToken': document.querySelector('#emailForm [name=csrfmiddlewaretoken]').value},
+                body: JSON.stringify({company_code: emailCompany}),
+            })
+            .then(r => r.json().then(body => ({ok: r.ok, body})))
+            .then(({ok, body}) => {
+                if (!ok) throw new Error(body.error || 'The AI draft could not be written.');
+                box.value = body.message;
+                hint.style.display = 'block';
+                hint.textContent = 'Drafted by ' + body.model + ' (running locally) from this invoice and the ML insights. Review before sending.';
+                if (body.unsupported_numbers && body.unsupported_numbers.length) {
+                    status.className = 'email-status warn';
+                    status.textContent = 'Check these figures - they are not in the invoice data: ' +
+                        body.unsupported_numbers.join(', ');
+                }
+            })
+            .catch(err => {
+                box.value = before;
+                status.className = 'email-status err';
+                status.textContent = err.message;
+            })
+            .finally(() => {
+                box.disabled = false;
+                btn.disabled = false; btn.innerHTML = '&#10024; Draft with AI';
+            });
+        }
+
+        function sendInvoiceEmail(event) {
+            event.preventDefault();
+            const btn = document.getElementById('emailSend');
+            const status = document.getElementById('emailStatus');
+            const to = document.getElementById('emailTo').value.trim();
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Sending...';
+            status.className = 'email-status';
+            fetch("{% url 'email_invoice' %}", {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json',
+                          'X-CSRFToken': document.querySelector('#emailForm [name=csrfmiddlewaretoken]').value},
+                body: JSON.stringify({
+                    company_code: emailCompany, to: to,
+                    cc: document.getElementById('emailCc').value,
+                    subject: document.getElementById('emailSubject').value,
+                    message: document.getElementById('emailMessage').value,
+                }),
+            })
+            .then(r => r.json().then(body => ({ok: r.ok, body})))
+            .then(({ok, body}) => {
+                if (!ok) throw new Error(body.error || 'Email could not be sent.');
+                try {
+                    const book = readAddressBook(); book[emailCompany] = to;
+                    localStorage.setItem('smartbillInvoiceEmails', JSON.stringify(book));
+                } catch (e) { /* storage unavailable - not important */ }
+                status.className = 'email-status ' + (body.status === 'sent' ? 'ok' : 'warn');
+                status.textContent = body.message;
+                btn.innerHTML = '<i class="fas fa-check me-1"></i> Done';
+                if (body.status === 'sent') setTimeout(closeEmailDialog, 1800);
+            })
+            .catch(err => {
+                status.className = 'email-status err';
+                status.textContent = err.message;
+                btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane me-1"></i> Send';
+            });
+        }
     </script>
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>

@@ -1564,6 +1564,16 @@
     max-width: 95%;
     margin: auto;
 }
+    
+        /* Consistency fixes: modal titles sit on the purple header, so they must be white */
+        .modal .modal-header h2,
+        .modal .modal-header h5 { color: #fff; }
+        .modal .modal-header .close { color: rgba(255, 255, 255, 0.85); }
+        .modal .modal-header .btn-close {
+            background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") center / 14px auto no-repeat;
+            width: 32px; height: 32px; border: 0; border-radius: 50%; opacity: .85; padding: 0;
+        }
+        .modal .modal-header .btn-close:hover { background-color: rgba(255, 255, 255, 0.15); opacity: 1; }
     </style>
 </head>
 <body>
@@ -1590,6 +1600,9 @@
             class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}">
              <i class="fas fa-chart-bar"></i>
              Insights
+            </a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
             </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
                 <i class="fas fa-cogs"></i>
@@ -1725,7 +1738,7 @@
                     <!-- Modal Header -->
                     <div class="modal-header">
                         <h5 class="modal-title">Bulk Import Companies</h5>
-                        <button type="button" class="btn-close" aria-label="Close" onclick="closeModal()"></button>
+                        <button type="button" class="close" aria-label="Close" onclick="closeModal()">&times;</button>
                     </div>
 
                     <!-- Modal Body -->
@@ -2359,13 +2372,8 @@ function submitAddForm(event) {
     });
 }
 
-// Attach the submit handler to the form
-document.addEventListener('DOMContentLoaded', function() {
-    const addForm = document.getElementById('addCompanyForm');
-    if (addForm) {
-        addForm.addEventListener('submit', submitAddForm);
-    }
-});
+// submitAddForm is called by the validating submit handler further down,
+// after its checks pass (attaching it here as well sent every form twice).
 
 // Enhanced alert function with better styling
 function showAlert(message, type) {
@@ -2578,11 +2586,15 @@ function showForm(formType) {
     const addModal = document.getElementById('formAdd');
     const updateModal = document.getElementById('formUpdate');
     
-    // Close all modals first
+    const target = formType === 'add' ? addModal : formType === 'update' ? updateModal : null;
+
+    // Close all other modals first (never the one being opened - its delayed
+    // hide used to fire after it opened, so the form vanished after a moment)
     document.querySelectorAll('.modal').forEach(modal => {
+        if (modal === target) return;
         modal.classList.remove('show');
         setTimeout(() => {
-            modal.style.display = 'none';
+            if (!modal.classList.contains('show')) modal.style.display = 'none';
         }, 300); // Match this with the CSS transition time
     });
     
@@ -2601,7 +2613,7 @@ function showForm(formType) {
 }
 
 // Close modals when clicking the close button or outside the modal
-window.onclick = function(event) {
+window.addEventListener('click', function(event) {
     const addModal = document.getElementById('formAdd');
     const updateModal = document.getElementById('formUpdate');
     
@@ -2617,7 +2629,7 @@ window.onclick = function(event) {
             updateModal.style.display = 'none';
         }, 300);
     }
-}
+});
 
 // Initialize event listeners when document loads
 document.addEventListener('DOMContentLoaded', function() {
@@ -2717,7 +2729,13 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
     event.preventDefault(); // Prevent default form submission
 
     // Fetch existing company data (for checking duplicates)
-    const existingCompanies = JSON.parse(document.getElementById("company_data").textContent);
+    // company_data may be empty (the view doesn't send it); the server repeats
+    // every check below against the database, so fall back to an empty list
+    // instead of crashing - a crash here silently stopped the form saving.
+    let existingCompanies = [];
+    try {
+        existingCompanies = JSON.parse(document.getElementById("company_data").textContent || '[]') || [];
+    } catch (e) { existingCompanies = []; }
 
     // Get form values
     const companyCode = document.getElementById('add_company_code').value.trim();
@@ -2790,15 +2808,15 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
         return;
     }
 
-    // ✅ Submit form if all checks pass
-    event.target.submit();
+    // ✅ All checks passed: save via fetch (shows success message, then reloads)
+    submitAddForm(event);
 });
 
 // 🔄 Auto-populate PKR Account Number when Branch Code is entered
 document.getElementById('add_branch_code').addEventListener('input', function() {
     const branchCode = this.value.trim();
     if (branchCode) {
-        document.getElementById('add_pkr_account_number').value = `GBP17237${branchCode.padStart(4, '0')}`;
+        document.getElementById('add_pkr_account_number').value = `PKR17237${branchCode.padStart(4, '0')}`;  // same format the validation expects
     }
 });
 
@@ -2819,7 +2837,7 @@ document.getElementById('add_products').addEventListener('input', function() {
 ////////Companies Bulk Import JS
 // Open Modal Function
 function openModal() {
-    const modal = document.getElementById('importModal');
+    const modal = document.getElementById('uploadModal');
     modal.style.display = 'flex';
     setTimeout(() => {
         modal.classList.add('show');
@@ -2829,7 +2847,7 @@ function openModal() {
 
 // Close Modal Function
 function closeModal() {
-    const modal = document.getElementById('importModal');
+    const modal = document.getElementById('uploadModal');
     modal.classList.remove('show');
     
     // Wait for animation to complete before hiding
@@ -2840,12 +2858,12 @@ function closeModal() {
 }
 
 // Close Modal if user clicks outside of it
-window.onclick = function(event) {
-    const modal = document.getElementById('importModal');
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('uploadModal');
     if (event.target === modal) {
         closeModal();
     }
-};
+});
 
 // Reset Form and Progress
 function resetForm() {
@@ -2985,6 +3003,7 @@ function loadBranches() {
         .then(response => response.json())
         .then(data => {
             const tableBody = document.getElementById('branchTableBody');
+            if (!tableBody) return;   // branch table is not on this page
             tableBody.innerHTML = '';
 
             data.forEach(branch => {

@@ -397,6 +397,9 @@
              <i class="fas fa-chart-bar"></i>
              Insights
             </a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
+            </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
                 <i class="fas fa-cogs"></i>
                 Settings
@@ -441,7 +444,7 @@
                     <td>{{ row.company_name }}</td>
                     <td>{{ row.debit }}</td>
                     <td>{{ row.credit }}</td>
-                    <td>{{ row.commission }}</td>
+                    <td>{{ row.commission|floatformat:"2g" }}</td>
                     <td>{{ row.narration }}</td>
                 </tr>
                 {% endfor %}

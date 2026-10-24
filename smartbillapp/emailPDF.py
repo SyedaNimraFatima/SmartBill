@@ -123,7 +123,7 @@ def generate_pdf(company_name, current_date, co_code, publish_month, publish_yea
         canvas.line(40, 50, 570, 50)  # Draw a line at the bottom
 
         footer_text = """Smart Bill, England, United Kingdom
-        P:+92 (310) 2270679 inimrasyed.com"""
+        P: +92 (310) 2270679   Email: inimrasyed@gmail.com"""
 
         canvas.setFont("Helvetica", 8)
         canvas.setFillColor(colors.grey)

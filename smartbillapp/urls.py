@@ -1,5 +1,8 @@
 from django.urls import path, include
 from . import views
+from . import ml_views
+from . import invoice_email
+from . import ai_email
 
 urlpatterns = [
 
@@ -12,6 +15,10 @@ urlpatterns = [
 
     #Insights Page
     path('insights/', views.insights, name='insights'),
+
+    # Predictive Analytics (ML layer)
+    path('predictive/', ml_views.predictive_analytics, name='predictive_analytics'),
+    path('predictive/anomalies.csv', ml_views.anomalies_csv, name='anomalies_csv'),
 
     # Voucher Page
     path('voucher/', views.voucher_view, name='voucher'),
@@ -31,6 +38,8 @@ urlpatterns = [
 
     #Email Page
     path('download_pdf/', views.download_pdf, name='download_pdf'),
+    path('email-invoice/', invoice_email.email_invoice, name='email_invoice'),
+    path('email-invoice/ai-draft/', ai_email.ai_draft_email, name='ai_draft_email'),
 
     # Company Management
     path('add-company/', views.add_company_view, name='add_company'),

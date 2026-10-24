@@ -1,0 +1,41 @@
+# One command demo:  docker compose up --build   ->  http://localhost:8000
+# Login: demo.user / demo123   (synthetic data only - no real customer data)
+# The database password below is for this throwaway local demo container only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: smartbill_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: post123
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d smartbill_db"]
+      interval: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: smartbill_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: post123
+      DJANGO_ALLOWED_HOSTS: "0.0.0.0"
+      SMARTBILL_ML_STORE: /app/ml_store
+      OLLAMA_URL: http://host.docker.internal:11434   # 'Draft with AI' uses Ollama on your computer
+    extra_hosts:
+      - "host.docker.internal:host-gateway"           # makes that address work on Linux too
+    ports:
+      - "8000:8000"
+    volumes:
+      - mlstore:/app/ml_store
+
+volumes:
+  pgdata:
+  mlstore:

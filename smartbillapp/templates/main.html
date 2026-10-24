@@ -837,6 +837,21 @@
             box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
         }
 
+    
+        /* Clear button: same purple + white text as the other action buttons */
+        .search-bar .btn.btn-outline-secondary,
+        .search-bar .btn.btn-outline-secondary i {
+            color: #fff !important;
+        }
+        .search-bar .btn.btn-outline-secondary {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            font-weight: 600;
+        }
+        .search-bar .btn.btn-outline-secondary:hover {
+            background-color: var(--primary-dark) !important;
+            border-color: var(--primary-dark) !important;
+        }
     </style>
 </head>
 <body>
@@ -863,6 +878,9 @@
             class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}">
              <i class="fas fa-chart-bar"></i>
              Insights
+            </a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
             </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
                 <i class="fas fa-cogs"></i>
@@ -985,13 +1003,13 @@
                             <td>{{ forloop.counter }}</td>
                             <td>{{ transaction.company_code }}</td>
                             <td>{{ transaction.payment_mode }}</td>
-                            <td>{{ transaction.sum_amount }}</td>
+                            <td>{{ transaction.sum_amount|floatformat:"2g" }}</td>
                             <td>{{ transaction.no_of_txn }}</td>
                             <td>{{ transaction.rate }}</td>
-                            <td>{{ transaction.commission }}</td>
+                            <td>{{ transaction.commission|floatformat:"2g" }}</td>
                             <td>{{ transaction.fed_rates }}</td>
-                            <td>{{ transaction.fed_amount }}</td>
-                            <td>{{ transaction.total_amount }}</td>
+                            <td>{{ transaction.fed_amount|floatformat:"2g" }}</td>
+                            <td>{{ transaction.total_amount|floatformat:"2g" }}</td>
                         </tr>
                     {% endfor %}
                 {% else %}

@@ -612,6 +612,42 @@
         .chart-container { animation-delay: 0.2s; }
         .leaderboard { animation-delay: 0.3s; }
 
+    
+        /* ===== Responsive layout (consistent at any zoom level / screen size) ===== */
+        .main-content > * { max-width: 1800px; margin-left: auto; margin-right: auto; }
+        .insights-container {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 30%);
+            align-items: start;
+            min-height: 0;
+        }
+        .left-section { width: auto; min-width: 0; min-height: 0; }
+        .leaderboard { width: auto; min-width: 0; }
+        .info-cards { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+        .info-card h1 {
+            font-size: clamp(1.1rem, 0.55rem + 0.9vw, 1.6rem);
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .charts-row { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+        .chart-container { height: clamp(360px, 46vh, 520px); min-width: 0; }
+        .chart-container > div { flex: 1 1 auto; min-height: 0; width: 100%; }
+        #pieChart, #lineChart { height: auto !important; min-height: 0 !important; }
+        .leaderboard tbody { max-height: none; overflow: visible; }
+        .leaderboard th:nth-child(1), .leaderboard td:nth-child(1) { width: 18%; }
+        .leaderboard th:nth-child(2), .leaderboard td:nth-child(2) { width: 30%; }
+        .leaderboard th:nth-child(3), .leaderboard td:nth-child(3) { width: 52%; text-align: right; }
+        .leaderboard td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+        /* 250px sidebar + ~1250px content needed for the side-by-side layout */
+        @media (max-width: 1500px) {
+            .insights-container { grid-template-columns: minmax(0, 1fr); }
+        }
+        @media (max-width: 1000px) {
+            .charts-row { grid-template-columns: minmax(0, 1fr); }
+        }
+    
+        .sidebar-footer a { color: rgba(255, 255, 255, 0.9); text-decoration: none; font-weight: 500; }
+        .sidebar-footer a:hover { color: #fff; }
     </style>
 </head>
 <body>
@@ -634,6 +670,9 @@
             </a>
             <a href="{% url 'insights' %}" class="{% if request.resolver_match.url_name == 'insights' %}active{% endif %}">
                 <i class="fas fa-chart-bar"></i> Insights
+            </a>
+            <a href="{% url 'predictive_analytics' %}" class="{% if request.resolver_match.url_name == 'predictive_analytics' %}active{% endif %}">
+                <i class="fas fa-brain"></i> Predictive Analytics
             </a>
             <a href="{% url 'settings' %}" class="{% if request.resolver_match.url_name == 'settings' %}active{% endif %}">
                 <i class="fas fa-cogs"></i> Settings
@@ -670,8 +709,8 @@
                     <div class="info-card">
                         <h3>IBFT</h3>
                         {% if ibft_card %}
-                            <h1>{{ ibft_card.max_amount|floatformat:2 }}</h1>
-                            <p>Total Transactions: {{ ibft_card.payment_mode }}</p>
+                            <h1>{{ ibft_card.max_amount|floatformat:"2g" }}</h1>
+                            <p>Total Transactions: {{ ibft_card.payment_mode|floatformat:"0g" }}</p>
                         {% else %}
                             <h1> 0.00</h1>
                             <p>No Data Available</p>
@@ -682,8 +721,8 @@
                     <div class="info-card">
                         <h3>COC </h3>
                         {% if coc_card %}
-                            <h1> {{ coc_card.max_amount|floatformat:2 }}</h1>
-                            <p>Total Transactions: {{ coc_card.payment_mode }}</p>
+                            <h1> {{ coc_card.max_amount|floatformat:"2g" }}</h1>
+                            <p>Total Transactions: {{ coc_card.payment_mode|floatformat:"0g" }}</p>
                         {% else %}
                             <h1> 0.00</h1>
                             <p>No Data Available</p>
@@ -694,8 +733,8 @@
                     <div class="info-card">
                         <h3>BCHQ </h3>
                         {% if bchq_card %}
-                            <h1> {{ bchq_card.max_amount|floatformat:2 }}</h1>
-                            <p>Total Transactions: {{ bchq_card.payment_mode }}</p>
+                            <h1> {{ bchq_card.max_amount|floatformat:"2g" }}</h1>
+                            <p>Total Transactions: {{ bchq_card.payment_mode|floatformat:"0g" }}</p>
                         {% else %}
                             <h1> 0.00</h1>
                             <p>No Data Available</p>
@@ -706,8 +745,8 @@
                     <div class="info-card">
                         <h3>Cheque Outsourcing</h3>
                         {% if chq_outsource_card %}
-                            <h1> {{ chq_outsource_card.max_amount|floatformat:2 }}</h1>
-                            <p>Total Transactions: {{ chq_outsource_card.payment_mode }}</p>
+                            <h1> {{ chq_outsource_card.max_amount|floatformat:"2g" }}</h1>
+                            <p>Total Transactions: {{ chq_outsource_card.payment_mode|floatformat:"0g" }}</p>
                         {% else %}
                             <h1> 0.00</h1>
                             <p>No Data Available</p>
@@ -725,7 +764,7 @@
                     
                     <!-- Line Chart -->
                     <div class="chart-container">
-                        <h3>Monthly Transactions</h3>
+                        <h3>Daily Transactions{% if daily_trend.period %} · {{ daily_trend.period }}{% endif %}</h3>
                         <div id="lineChart"></div>
                     </div>
                 </div>
@@ -747,7 +786,7 @@
                         <tr>
                             <td>{{ forloop.counter }}</td>
                             <td>{{ company.company }}</td>
-                            <td>PKR {{ company.total_amount|floatformat:2 }}</td>
+                            <td>PKR {{ company.total_amount|floatformat:"2g" }}</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -759,7 +798,7 @@
 
    <!-- <script src="{% static 'js/plotly-latest.min.js' %}"></script> -->
    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
-   <script src="https://cdn.jsdelivr.net/npm/chroma-js@2.1.2/chroma.min.js"></script>
+   {{ daily_trend|json_script:"daily-trend" }}
 
     <script>
         // Theme colors
@@ -782,224 +821,101 @@
         // Parse the chart data
         var chartData = JSON.parse('{{ chart_json|escapejs }}');
         
-        // Generate a color scale based on the theme
-        const colorScale = chroma.scale([theme.primary, theme.accent, theme.success, theme.warning, theme.danger]);
+        // One fixed colour per product (same as the Predictive Analytics page),
+        // so a product keeps its colour whatever order the data arrives in.
+        const PRODUCT_COLORS = {
+            'IBFT': '#2a78d6', 'COC': '#eb6834', 'BCHQ': '#1baf7a', 'CHEQUE OUTSOURCING': '#eda100'
+        };
+        const FALLBACK_COLORS = ['#e87ba4', '#6250d6', '#008300', '#e34948'];
+        const productColor = (name, i) => PRODUCT_COLORS[String(name).toUpperCase()] || FALLBACK_COLORS[i % FALLBACK_COLORS.length];
+        const PRODUCT_ORDER = Object.keys(PRODUCT_COLORS);
+        const FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
-        // Function to generate colors based on values
-        function generateColors(count) {
-            const colors = [];
-            for (let i = 0; i < count; i++) {
-                colors.push(colorScale(i / Math.max(1, count - 1)).hex());
-            }
-            return colors;
-        }
-
-        // Enhanced Donut Chart
+        // Donut: share of transactions by product (count + percent on hover)
         function renderDonutChart() {
-            if (chartData.data && chartData.layout) {
-                const colors = generateColors(chartData.data[0].values.length);
-                
-                const donutData = [{
-                    values: chartData.data[0].values,
-                    labels: chartData.data[0].labels,
-                    type: 'pie',
-                    hole: 0.6,
-                    textinfo: 'label+percent',
-                    textposition: 'inside',
-                    insidetextorientation: 'radial',
-                    marker: {
-                        colors: colors,
-                        line: {
-                            color: theme.bgCard,
-                            width: 2
-                        }
-                    },
-                    hovertemplate: '<b>%{label}</b><br>' +
-                                'Amount: PKR %{value:,.2f}<br>' +
-                                'Percentage: %{percent}<extra></extra>',
-                    hoverlabel: {
-                        bgcolor: theme.bgCard,
-                        font: {
-                            color: theme.textDark,
-                            family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
-                        },
-                        bordercolor: theme.borderColor
-                    }
-                }];
-
-                const donutLayout = {
-                    height: 400,
-                    margin: {
-                        l: 20,
-                        r: 20,
-                        b: 20,
-                        t: 40,
-                        pad: 4
-                    },
-                    showlegend: true,
-                    legend: {
-                        orientation: 'h',
-                        y: -0.1,
-                        x: 0.5,
-                        xanchor: 'center',
-                        font: {
-                            family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
-                            size: 12,
-                            color: theme.textDark
-                        }
-                    },
-                    paper_bgcolor: 'rgba(0,0,0,0)',
-                    plot_bgcolor: 'rgba(0,0,0,0)',
-                    font: {
-                        color: theme.textDark,
-                        family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
-                    },
-                    hovermode: 'closest'
-                };
-
-                // Create the plot
-                Plotly.newPlot('pieChart', donutData, donutLayout, {
-                    responsive: true,
-                    displayModeBar: true,
-                    displaylogo: false,
-                    modeBarButtonsToRemove: ['select2d', 'lasso2d', 'autoScale2d'],
-                    toImageButtonOptions: {
-                        format: 'png',
-                        filename: 'transaction-distribution',
-                        height: 500,
-                        width: 700,
-                        scale: 2
-                    }
-                });
-
-                // Add click event for interactivity
-                document.getElementById('pieChart').on('plotly_click', function(data) {
-                    const point = data.points[0];
-                    const label = point.label;
-                    const value = point.value;
-                    const percent = (point.percent * 100).toFixed(1);
-                    
-                    // You can add custom behavior here, like filtering or showing more details
-                    console.log(`Clicked on ${label}: ${value} (${percent}%)`);
-                });
-            } else {
-                document.getElementById("pieChart").innerHTML = "<p style='text-align: center; color: " + theme.textLight + ";'>No transaction data available</p>";
+            const el = document.getElementById('pieChart');
+            if (!(chartData.data && chartData.data.length)) {
+                el.innerHTML = "<p style='text-align:center;color:" + theme.textLight + ";padding-top:40px'>No transaction data available</p>";
+                return;
             }
+            const src = chartData.data[0];
+            const rows = src.labels.map((label, i) => ({
+                label, count: Number((src.customdata || [])[i] || 0), pct: Number(src.values[i])
+            })).sort((a, b) => {
+                const ia = PRODUCT_ORDER.indexOf(a.label), ib = PRODUCT_ORDER.indexOf(b.label);
+                return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+            });
+            const useCounts = rows.every(r => r.count > 0);
+            Plotly.newPlot(el, [{
+                type: 'pie', hole: 0.6, sort: false, direction: 'clockwise',
+                labels: rows.map(r => r.label),
+                values: rows.map(r => useCounts ? r.count : r.pct),
+                customdata: rows.map(r => r.count),
+                textinfo: 'percent', textposition: 'inside', insidetextorientation: 'horizontal',
+                textfont: {color: '#fff', size: 12},
+                marker: {colors: rows.map((r, i) => productColor(r.label, i)), line: {color: theme.bgCard, width: 2}},
+                hovertemplate: '<b>%{label}</b><br>Transactions: %{customdata:,}<br>Share: %{percent}<extra></extra>',
+            }], {
+                autosize: true,
+                margin: {l: 10, r: 10, t: 10, b: 10},
+                showlegend: true,
+                legend: {orientation: 'h', y: -0.05, x: 0.5, xanchor: 'center', yanchor: 'top',
+                         font: {family: FONT, size: 12, color: theme.textDark}},
+                paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: FONT, color: theme.textDark},
+                hoverlabel: {bgcolor: theme.bgCard, bordercolor: theme.borderColor, font: {color: theme.textDark, family: FONT}},
+            }, {responsive: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d']});
         }
 
-        // Line Chart for Monthly Transactions by Product
+        // Line: real daily transaction counts per product for the uploaded month
         function renderLineChart() {
-            // This is sample data - replace with your actual data from the backend
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const products = ['IBFT', 'COC', 'BCHQ', 'Cheque Outsourcing'];
-            
-            // Generate random data for demonstration
-            const lineData = products.map((product, i) => {
-                const values = months.map(() => Math.floor(Math.random() * 10000) + 1000);
-                return {
-                    x: months,
-                    y: values,
-                    type: 'scatter',
-                    mode: 'lines+markers',
-                    name: product,
-                    line: {
-                        color: colorScale(i / (products.length - 1)).hex(),
-                        width: 2.5
-                    },
-                    marker: {
-                        size: 6,
-                        line: {
-                            width: 1,
-                            color: theme.bgCard
-                        }
-                    },
-                    hovertemplate: '<b>' + product + '</b><br>' +
-                                'Month: %{x}<br>' +
-                                'Transactions: %{y:,}<extra></extra>'
-                };
+            const el = document.getElementById('lineChart');
+            const trend = JSON.parse(document.getElementById('daily-trend').textContent || '{}');
+            if (!trend.days || !trend.days.length) {
+                el.innerHTML = "<p style='text-align:center;color:" + theme.textLight + ";padding-top:40px'>No transaction data available</p>";
+                return;
+            }
+            const names = Object.keys(trend.series).sort((a, b) => {
+                const ia = PRODUCT_ORDER.indexOf(a), ib = PRODUCT_ORDER.indexOf(b);
+                return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
             });
-
-            const lineLayout = {
-                height: 400,
-                margin: {
-                    l: 50,
-                    r: 30,
-                    b: 50,
-                    t: 30,
-                    pad: 4
-                },
-                xaxis: {
-                    showgrid: true,
-                    gridcolor: theme.borderColor,
-                    tickfont: {
-                        color: theme.textLight
-                    },
-                    linecolor: theme.borderColor,
-                    linewidth: 1,
-                    mirror: true
-                },
-                yaxis: {
-                    title: {
-                        text: 'Number of Transactions',
-                        font: {
-                            size: 12,
-                            color: theme.textLight
-                        }
-                    },
-                    showgrid: true,
-                    gridcolor: theme.borderColor,
-                    tickfont: {
-                        color: theme.textLight
-                    },
-                    linecolor: theme.borderColor,
-                    linewidth: 1,
-                    mirror: true
-                },
-                legend: {
-                    orientation: 'h',
-                    y: -0.2,
-                    x: 0.5,
-                    xanchor: 'center',
-                    font: {
-                        size: 12,
-                        color: theme.textDark
-                    }
-                },
-                paper_bgcolor: 'rgba(0,0,0,0)',
-                plot_bgcolor: 'rgba(0,0,0,0.02)',
-                font: {
-                    color: theme.textDark,
-                    family: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
-                },
-                hovermode: 'closest',
-                showlegend: true
-            };
-
-            Plotly.newPlot('lineChart', lineData, lineLayout, {
-                responsive: true,
-                displayModeBar: true,
-                displaylogo: false,
-                modeBarButtonsToRemove: ['select2d', 'lasso2d'],
-                toImageButtonOptions: {
-                    format: 'png',
-                    filename: 'monthly-transactions',
-                    height: 500,
-                    width: 900,
-                    scale: 2
-                }
-            });
+            const traces = names.map((name, i) => ({
+                x: trend.days, y: trend.series[name], type: 'scatter', mode: 'lines', name,
+                line: {color: productColor(name, i), width: 2},
+                hovertemplate: '%{y:,} txns<extra>' + name + '</extra>',
+            }));
+            Plotly.newPlot(el, traces, {
+                autosize: true,
+                margin: {l: 52, r: 12, t: 8, b: 40},
+                hovermode: 'x unified',
+                xaxis: {type: 'date', tickformat: '%d %b', showgrid: false, linecolor: theme.borderColor,
+                        tickfont: {color: theme.textLight}},
+                yaxis: {title: {text: 'Transactions per day', font: {size: 12, color: theme.textLight}},
+                        gridcolor: '#eef2f6', zeroline: false, rangemode: 'tozero', tickformat: ',d',
+                        tickfont: {color: theme.textLight}},
+                legend: {orientation: 'h', y: -0.18, x: 0.5, xanchor: 'center', yanchor: 'top',
+                         font: {family: FONT, size: 12, color: theme.textDark}},
+                paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+                font: {family: FONT, color: theme.textDark},
+                hoverlabel: {bgcolor: theme.bgCard, bordercolor: theme.borderColor, font: {color: theme.textDark, family: FONT}},
+            }, {responsive: true, displaylogo: false, modeBarButtonsToRemove: ['select2d', 'lasso2d']});
         }
 
         // Initialize charts when the DOM is fully loaded
         document.addEventListener('DOMContentLoaded', function() {
             renderDonutChart();
             renderLineChart();
-            
-            // Handle window resize
-            window.addEventListener('resize', function() {
-                Plotly.Plots.resize('pieChart');
-                Plotly.Plots.resize('lineChart');
-            });
+            // Plotly's responsive mode follows window size; this also catches
+            // container size changes (zoom, sidebar, layout breakpoints).
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(() => {
+                    ['pieChart', 'lineChart'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if (el && el.data) Plotly.Plots.resize(el);
+                    });
+                });
+                document.querySelectorAll('.chart-container').forEach(c => ro.observe(c));
+            }
         });
     </script>
 </body>

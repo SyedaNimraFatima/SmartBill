@@ -9,3 +9,14 @@ staticfiles/
 venv/
 SmartBillenv/
 *.xlsx
+
+# ML layer: generated data, history snapshots and trained artefacts
+ml_store/
+.pytest_cache/
+smartenv/
+
+sent_emails/
+media/temp/
+
+# Local helper folders
+Claude outputs/

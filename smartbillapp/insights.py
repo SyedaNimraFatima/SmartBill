@@ -153,3 +153,35 @@ def fetch_leaderboard():
     leaderboard = [{"company": row[0], "total_amount": row[1]} for row in data]
 
     return leaderboard
+
+#------------------------DAILY TREND (line chart)---------------------------
+def fetch_daily_trend():
+    """Daily transaction counts per product for the month currently loaded.
+
+    paymentTransactions only ever holds one month (each upload replaces it),
+    so the trend chart shows that month day by day. Read-only.
+    """
+    sql_query = """
+        SELECT
+            CAST(transaction_date AS date) AS txn_day,
+            payment_mode,
+            COUNT(referemce_number) AS no_of_txn,
+            TO_CHAR(MAX(CAST(publish_date AS date)), 'FMMonth YYYY') AS period
+        FROM public.paymentTransactions
+        GROUP BY CAST(transaction_date AS date), payment_mode
+        ORDER BY txn_day;
+    """
+    with connection.cursor() as cursor:
+        cursor.execute(sql_query)
+        rows = cursor.fetchall()
+
+    days = sorted({r[0] for r in rows})
+    series = {}
+    for day, mode, n, _ in rows:
+        series.setdefault(mode, {})[day] = int(n)
+    periods = [r[3] for r in rows if r[3]]
+    return {
+        "period": max(periods) if periods else "",
+        "days": [d.isoformat() for d in days],
+        "series": {mode: [vals.get(d, 0) for d in days] for mode, vals in series.items()},
+    }
