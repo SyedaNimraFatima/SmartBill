@@ -10,7 +10,7 @@ SmartBill is a Django and PostgreSQL application that automates transaction-char
 - [My Role and How the Project Evolved](#my-role-and-how-the-project-evolved)
 - [Screenshots](#screenshots)
 - [Machine Learning Layer](#machine-learning-layer)
-- [The Methods, Explained in My Own Words](#the-methods-explained-in-my-own-words)
+- [The Methods](#the-methods)
 - [Engineering Checks](#engineering-checks)
 - [Technology Stack](#technology-stack)
 - [Installation](#installation)
@@ -138,7 +138,7 @@ The upload view replaces `paymentTransactions` each month, so the ML layer keeps
 
 ---
 
-## The Methods, Explained in My Own Words
+## The Methods
 
 ### Why Holt-Winters fails on daily data, and how I fixed it
 
@@ -318,7 +318,7 @@ To enable it, install [Ollama](https://ollama.com) and run `ollama pull llama3.2
 
 ## License
 
-© 2026 Syeda Nimra Fatima. **All rights reserved.**
+© 2026 Nimra Fatima. **All rights reserved.**
 
 This code is shared for viewing and evaluation only. It may not be copied, modified, distributed or used, in whole or in part, without my prior written permission. To request permission, email inimrasyed@gmail.com. Full terms are in [`LICENSE`](LICENSE).
 
@@ -326,6 +326,6 @@ This code is shared for viewing and evaluation only. It may not be copied, modif
 
 ## Contact
 
-Syeda Nimra Fatima
+Nimra Fatima
 inimrasyed@gmail.com
 GitHub: [SyedaNimraFatima](https://github.com/SyedaNimraFatima)
