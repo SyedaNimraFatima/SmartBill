@@ -1,10 +1,3 @@
-"""Email a company's invoice PDF from the PDF Generation page.
-
-The attachment is built with the same invoice_data and generate_pdf calls as
-Download PDF, so it is identical to the downloaded file. Mail settings come
-from environment variables (see settings.py); without an SMTP password, Django's
-file backend writes each email to sent_emails/ instead.
-"""
 import json
 
 from django.conf import settings

@@ -1,8 +1,3 @@
-"""python manage.py send_test_email you@example.com
-
-Sends one short email using the current mail settings and explains the most
-common Gmail errors, so email can be checked before sending real invoices.
-"""
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.core.management.base import BaseCommand, CommandError

@@ -1,9 +1,3 @@
-"""python manage.py ml_import_history old_uploads/*.xlsx
-
-Backfills the ML history store from previous monthly upload files (same
-format as the Upload File button). Applies the same cleaning as the upload
-view. Does not touch the database.
-"""
 import pandas as pd
 from django.core.management.base import BaseCommand
 

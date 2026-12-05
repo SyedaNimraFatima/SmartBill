@@ -1,19 +1,3 @@
-"""Benchmark: SmartBill's PostgreSQL charge query vs pandas vs row-by-row Python.
-
-    python benchmarks/benchmark_charges.py                    # 100k, 500k, 1M rows
-    python benchmarks/benchmark_charges.py --sizes 1000000 8000000 --skip-rowwise-above 2000000
-
-* The SQL is read from ``views.home_view`` at runtime, so it cannot drift from
-  the app. Only the ORDER BY placeholder is filled in and the pagination is
-  dropped, so the full result set is computed.
-* Runs in a separate database (``smartbill_bench`` by default) that the script
-  creates and fills with synthetic data - your real tables are never touched.
-* Every run also checks that SQL and pandas agree on commission, FED and
-  total for every company/product (parity check).
-
-Connection settings come from the same POSTGRES_* environment variables as
-Django (defaults: localhost:5432, postgres/post123).
-"""
 from __future__ import annotations
 
 import argparse

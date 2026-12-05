@@ -1,9 +1,3 @@
-"""Shared constants and paths for the SmartBill ML layer.
-
-The ML layer is deliberately independent of Django and of the PostgreSQL
-schema: it reads transactions in the same column layout as the monthly upload
-file and writes its outputs (model artefacts, metrics, charts) to ``ml_store/``.
-"""
 from __future__ import annotations
 
 import os

@@ -1,26 +1,3 @@
-"""Next-month transaction forecasting per product.
-
-Target: daily transaction count and daily amount (PKR) for each product, summed
-to a monthly forecast for the month after the latest data.
-
-Four models are compared with a rolling-origin backtest (train on everything
-before month M, forecast all of month M, repeat for the last N months), and
-each product/target uses the one with the lowest error:
-
-* ``seasonal_naive`` - each weekday repeats its average over the last 4 weeks
-  (the baseline).
-* ``ets``            - Holt-Winters on daily values with weekly seasonality.
-  Kept in the comparison because it fails on this data (see ``_fc_ets``).
-* ``ets_monthly``    - Holt-Winters on monthly totals, spread over the days
-  with the calendar shape from ``GBMCalendar``.
-* ``gbm_calendar``   - monthly total from a trend plus last year's same month,
-  spread over the days by gradient-boosted trees on calendar features
-  (weekday, day of month, salary window, days to month end, Eid).
-
-Monthly prediction intervals are empirical: the 80% interval is the point
-forecast +/- the 80th percentile of the absolute percentage errors the same
-model made on monthly totals in the backtest.
-"""
 from __future__ import annotations
 
 import warnings

@@ -1,27 +1,3 @@
-"""Transaction anomaly detection with Isolation Forest.
-
-When a new month is uploaded, each transaction is scored against the same
-company's behaviour in previous months. The features are relative to that
-history, so a PKR 5m pay order is normal for a corporate but unusual for a
-small retailer.
-
-Features (all computed from prior months only - no leakage from the month
-being scored):
-
-* ``amount_z``         robust z-score of log(amount) vs the company's history
-                       for that product (median / MAD), upper side only.
-* ``product_rarity``   -log of how often the company used this product before.
-* ``day_volume_ratio`` log of the company's transaction count that day over its
-                       usual count for that kind of day (salary window or not),
-                       excess only.
-* ``near_duplicates``  log count of same-company, same-day, same-product
-                       transactions within ~3% of this amount (batch / double
-                       posting signature).
-
-Baseline for comparison: the classic rule ``|amount_z| > 3.5``.
-On synthetic data, injected anomalies give a ground truth, so both are scored
-with ROC-AUC, average precision and precision/recall at the alert budget.
-"""
 from __future__ import annotations
 
 import numpy as np

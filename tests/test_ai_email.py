@@ -1,5 +1,3 @@
-"""'Draft with AI' (smartbillapp/ai_email.py): facts sent to the model and the number check.
-Runs without Ollama or PostgreSQL."""
 import os
 
 import django

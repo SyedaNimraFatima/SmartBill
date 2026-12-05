@@ -1,4 +1,3 @@
-"""python manage.py ml_train [--source auto|synthetic|history]"""
 from django.core.management.base import BaseCommand
 
 from ml import pipeline

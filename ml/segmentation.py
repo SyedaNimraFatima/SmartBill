@@ -1,17 +1,3 @@
-"""Customer segmentation with K-Means.
-
-Each company is described by behavioural features computed from its
-transaction history (volume, ticket size, product mix, regularity, growth,
-month-end concentration). Features are log-transformed where skewed and
-standardised; K-Means is run for k = 2..8 and k is chosen by silhouette score.
-Segments are then named automatically from their centroids so the labels stay
-meaningful when the data changes.
-
-When synthetic data is used, the generator's hidden persona for each company
-is available, so the clustering is also scored against it (Adjusted Rand Index
-and Normalised Mutual Information). That check is impossible on real data and
-is reported only for the synthetic run.
-"""
 from __future__ import annotations
 
 import numpy as np
