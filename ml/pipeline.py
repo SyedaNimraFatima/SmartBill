@@ -1,6 +1,6 @@
 """End-to-end ML pipeline: data -> models -> evaluation -> dashboard artefacts.
 
-    python -m ml.pipeline                 # auto: real history if >= 6 months, else synthetic
+    python -m ml.pipeline                 # auto: real history if >= 13 months, else synthetic
     python -m ml.pipeline --source synthetic
     python -m ml.pipeline --source history
 

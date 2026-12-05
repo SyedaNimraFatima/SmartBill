@@ -61,7 +61,7 @@ def load_history(history_dir: Path | None = None) -> pd.DataFrame:
     return pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
 
 
-def load_source(source: str = "auto", min_months: int = 6) -> tuple[pd.DataFrame, str]:
+def load_source(source: str = "auto", min_months: int = 13) -> tuple[pd.DataFrame, str]:
     """Return (transactions, source_used).
 
     ``auto`` uses real history once at least ``min_months`` months have been

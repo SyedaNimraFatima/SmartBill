@@ -9,7 +9,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--source", choices=["auto", "synthetic", "history"], default="auto",
-                            help="auto = uploaded history once >= 6 months exist, otherwise synthetic data")
+                            help="auto = uploaded history once >= 13 months exist, otherwise synthetic data")
 
     def handle(self, *args, **o):
         pipeline.run(o["source"])
