@@ -1,8 +1,3 @@
-"""Views for the Predictive Analytics page.
-
-They only read the JSON files written by `python manage.py ml_train`, so the page
-runs no database queries and stays fast however much data there is.
-"""
 import csv
 import json
 import threading

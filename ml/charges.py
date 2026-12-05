@@ -1,20 +1,3 @@
-"""SmartBill's charge rules in Python, for tests and benchmarks.
-
-Billing itself runs in PostgreSQL (the query in ``views.home_view``). This copy
-is used to unit-test the rules (tests/test_charges.py), to check the SQL gives
-the same totals (tests/test_sql_parity.py), and as the pandas and row-by-row
-baselines in benchmarks/benchmark_charges.py.
-
-Rules (mirroring the SQL CASE expression):
-
-* ``not_fixed`` + ``dynamic``                     -> flat ``charges_per_transaction``
-* ``fixed`` + ``per_transaction_or_percentage``   -> min(flat fee, amount x pct / 100)
-* ``fixed`` + ``throughput_conditions``           -> slab 1 charge if amount <= slab 1
-                                                     amount, otherwise slab 2 charge
-* anything else                                   -> no charge (NULL, ignored by SUM)
-
-FED (federal excise duty) = commission x branch ``fed_rates``; total = commission + FED.
-"""
 from __future__ import annotations
 
 import numpy as np

@@ -1,4 +1,3 @@
-"""Behavioural tests for the ML layer on a small synthetic dataset."""
 import numpy as np
 import pandas as pd
 

@@ -1,10 +1,3 @@
-"""python manage.py load_demo_data
-
-DEMO / DOCKER ONLY. Loads the synthetic branch and company configuration, a
-demo login, and the latest synthetic month into an EMPTY database so the app
-can be explored without confidential data. Refuses to run if
-paymentcompanydetails already contains rows (i.e. a real database).
-"""
 import io
 from pathlib import Path
 

@@ -1,4 +1,3 @@
-"""python manage.py generate_synthetic_data [--companies 150 --months 24]"""
 from django.core.management.base import BaseCommand
 
 from ml import synthetic

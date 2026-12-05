@@ -1,7 +1,3 @@
-"""The production SQL (read verbatim from views.home_view) must agree with
-ml.charges on every company/product. Needs a reachable PostgreSQL (the same
-POSTGRES_* settings as Django); skipped otherwise. Uses its own database
-`smartbill_test`, never the application database."""
 import numpy as np
 import pandas as pd
 import pytest

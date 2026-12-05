@@ -1,17 +1,3 @@
-"""Monthly history store for the ML layer.
-
-The upload view TRUNCATEs ``paymentTransactions`` before loading each month, so
-PostgreSQL only ever holds the current month. Forecasting and per-customer
-behaviour need many months, so the ML layer keeps its own append-only copy:
-one compressed Parquet file per publish month under ``ml_store/history/``.
-
-Files get there in three ways (none of which touch the database schema):
-
-* automatically, after every successful upload (hook in ``upload_file_view``);
-* ``python manage.py ml_snapshot``  - copies the month currently in Postgres;
-* ``python manage.py ml_import_history <files.xlsx>`` - backfills old monthly
-  upload files.
-"""
 from __future__ import annotations
 
 from pathlib import Path

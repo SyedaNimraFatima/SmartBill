@@ -1,4 +1,3 @@
-"""Login check and password handling in smartbillapp/views.py. Runs without PostgreSQL."""
 import os
 
 import django

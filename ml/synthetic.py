@@ -1,25 +1,3 @@
-"""Synthetic transaction generator for SmartBill.
-
-Real billing data is confidential, so this module produces a realistic,
-fully fictional dataset in exactly the format the monthly upload expects
-(``config.UPLOAD_COLUMNS``) plus the two configuration tables the charge SQL
-joins against (``paymentcompanydetails`` and ``branchdetails``).
-
-Structure built into the data:
-
-* five latent customer *personas* (payroll disbursers, cash-heavy retailers,
-  corporate cheque users, occasional users, fast-growing digital users), each
-  with its own product mix, ticket size, trend and intra-month pattern;
-* calendar effects seen in Pakistani cash management: weekend dips,
-  month-end salary peaks, a pre-Eid surge and Eid holiday trough, and a
-  June fiscal-year-end push for corporates;
-* labelled anomalies (amount spikes, transaction bursts, unusual products)
-  injected at a low rate, so anomaly detectors can be evaluated against a
-  known ground truth.
-
-The persona and anomaly labels are written to separate columns/files and are
-used only to evaluate the models, never as model inputs.
-"""
 from __future__ import annotations
 
 import argparse

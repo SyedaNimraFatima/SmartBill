@@ -1,13 +1,3 @@
-"""End-to-end ML pipeline: data -> models -> evaluation -> dashboard artefacts.
-
-    python -m ml.pipeline                 # auto: real history if >= 13 months, else synthetic
-    python -m ml.pipeline --source synthetic
-    python -m ml.pipeline --source history
-
-Outputs
-  ml_store/artifacts/{forecast,segments,anomalies,meta}.json   read by the Django page
-  ml_store/reports/model_report.md + *.png                    evaluation write-up
-"""
 from __future__ import annotations
 
 import argparse

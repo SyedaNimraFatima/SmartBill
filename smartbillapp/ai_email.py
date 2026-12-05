@@ -1,16 +1,3 @@
-"""Draft with AI: a local Ollama model writes the invoice email for a person to review.
-
-The model only sees aggregated figures (invoice totals per product, plus the
-company's segment and any anomaly alerts from the ML artefacts), never account
-numbers or transaction references, and it runs locally. Small models invent
-numbers, so every number in the draft is checked against the facts; the model
-gets one chance to correct itself and anything still unsupported is shown to
-the reviewer as a warning.
-
-Settings (environment or .env): OLLAMA_URL (default http://localhost:11434,
-http://host.docker.internal:11434 from Docker), OLLAMA_MODEL (default llama3.2),
-OLLAMA_TIMEOUT in seconds (default 180).
-"""
 from __future__ import annotations
 
 import json

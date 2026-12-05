@@ -1,9 +1,3 @@
-"""python manage.py ml_snapshot
-
-Copies the month currently loaded in paymentTransactions into the ML history
-store. Read-only on the database (a plain SELECT); useful once after
-installing the ML layer, since later uploads are snapshotted automatically.
-"""
 import pandas as pd
 from django.core.management.base import BaseCommand
 from django.db import connection

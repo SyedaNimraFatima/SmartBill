@@ -1,4 +1,3 @@
-"""Unit tests for the charge rules (mirrors the CASE logic in views.home_view)."""
 import math
 
 import pandas as pd
