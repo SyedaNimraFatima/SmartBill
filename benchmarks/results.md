@@ -8,4 +8,6 @@ Machine: 2 CPUs; PostgreSQL query read verbatim from `views.home_view`. Median o
 | 1,000,000 | 2.42 s | 0.66 s | 6.55 s | 10.1 s | PKR 0.01 |
 | 2,000,000 | 2.75 s | 1.15 s | 13.05 s | 18.8 s | PKR 0.00 |
 
-Row-by-row Python stands in for per-row spreadsheet formulas (lookup the rate, compute the charge, accumulate). In-memory pandas is fastest once the data is already loaded, but the data lives in PostgreSQL: counting the fetch, the in-database query wins, and it also avoids holding 8M+ rows in the web server's memory. Max diff is rounding (<= PKR 0.01 per company/product).
+Row-by-row Python stands in for per-row spreadsheet formulas (look up the rate, compute the charge, accumulate).
+
+At 2,000,000 rows: pandas on data already in memory is fastest (1.15 s vs 2.75 s for the SQL). Counting the time to fetch the rows from PostgreSQL, pandas takes 13.05 s, so the in-database query is 4.7x faster for data that lives in PostgreSQL. Largest SQL vs pandas difference on any company/product: PKR 0.01.

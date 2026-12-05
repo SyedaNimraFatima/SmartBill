@@ -1,8 +1,7 @@
 """Views for the Predictive Analytics page.
 
-These views only read pre-computed artefacts written by the ML pipeline
-(``python manage.py ml_train``) - they run no database queries, so the page
-stays fast regardless of data volume and the existing SQL is untouched.
+They only read the JSON files written by `python manage.py ml_train`, so the page
+runs no database queries and stays fast however much data there is.
 """
 import csv
 import json
@@ -20,30 +19,31 @@ def _artifact_dir() -> Path:
     return Path(settings.ML_STORE) / "artifacts"
 
 
-def _load(name):
+def load_artifact(name):
+    """One of the ML pipeline's JSON outputs, or None if it is missing or unreadable."""
     path = _artifact_dir() / f"{name}.json"
-    if not path.exists():
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
         return None
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
 
 
 @custom_login_required
 def predictive_analytics(request):
-    meta = _load("meta")
+    meta = load_artifact("meta")
     context = {"has_data": meta is not None, "meta": meta}
     if meta:
         context.update({
-            "forecast": _load("forecast"),
-            "segments": _load("segments"),
-            "anomalies": _load("anomalies"),
+            "forecast": load_artifact("forecast"),
+            "segments": load_artifact("segments"),
+            "anomalies": load_artifact("anomalies"),
         })
     return render(request, "ml_insights.html", context)
 
 
 @custom_login_required
 def anomalies_csv(request):
-    data = _load("anomalies") or {"top": [], "month": "none"}
+    data = load_artifact("anomalies") or {"top": [], "month": "none"}
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = f'attachment; filename="anomaly_alerts_{data["month"]}.csv"'
     cols = ["company_code", "company_name", "payment_mode", "transaction_date", "referemce_number",

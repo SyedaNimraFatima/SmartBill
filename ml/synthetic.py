@@ -5,7 +5,7 @@ fully fictional dataset in exactly the format the monthly upload expects
 (``config.UPLOAD_COLUMNS``) plus the two configuration tables the charge SQL
 joins against (``paymentcompanydetails`` and ``branchdetails``).
 
-What makes it realistic enough to be useful for ML:
+Structure built into the data:
 
 * five latent customer *personas* (payroll disbursers, cash-heavy retailers,
   corporate cheque users, occasional users, fast-growing digital users), each
@@ -18,7 +18,7 @@ What makes it realistic enough to be useful for ML:
   known ground truth.
 
 The persona and anomaly labels are written to separate columns/files and are
-*never* used as model inputs - only for evaluation.
+used only to evaluate the models, never as model inputs.
 """
 from __future__ import annotations
 

@@ -1,40 +1,28 @@
-"""'Draft with AI' for the invoice email - a local LLM (Ollama) writes the message.
+"""Draft with AI: a local Ollama model writes the invoice email for a person to review.
 
-Flow:  invoice figures + ML outputs  ->  facts (aggregated only)  ->  Ollama  ->
-       number check  ->  draft in the Message box  ->  a person reviews and sends.
+The model only sees aggregated figures (invoice totals per product, plus the
+company's segment and any anomaly alerts from the ML artefacts), never account
+numbers or transaction references, and it runs locally. Small models invent
+numbers, so every number in the draft is checked against the facts; the model
+gets one chance to correct itself and anything still unsupported is shown to
+the reviewer as a warning.
 
-* Invoice figures come from the existing ``views.download_pdf`` code path, so the
-  AI sees exactly the numbers printed in the attached PDF. No SQL is added or
-  changed: the figures are captured on their way into ``generate_pdf``.
-* ML context comes from the trained artefacts in ``ml_store/artifacts``
-  (customer segment and growth from K-Means, anomaly alerts from Isolation Forest).
-* Only aggregated figures are sent to the model - no account numbers or
-  transaction references - and the model runs locally, so nothing leaves the machine.
-* Guardrails: the anomaly instruction is only given when the month has alerts;
-  sentences about unusual transactions are removed when there are none; every
-  number in the draft is checked against the facts, the model is asked once to
-  correct invented numbers, and any that remain are shown to the user before sending.
-
-Settings (environment or .env):
-    OLLAMA_URL    default http://localhost:11434
-                  (from Docker: http://host.docker.internal:11434)
-    OLLAMA_MODEL  default llama3.2
+Settings (environment or .env): OLLAMA_URL (default http://localhost:11434,
+http://host.docker.internal:11434 from Docker), OLLAMA_MODEL (default llama3.2),
+OLLAMA_TIMEOUT in seconds (default 180).
 """
 from __future__ import annotations
 
 import json
 import os
 import re
-import threading
-from pathlib import Path
 
 import requests
-from django.conf import settings
-from django.http import HttpRequest, JsonResponse, QueryDict
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from . import views
-from .views import custom_login_required
+from .ml_views import load_artifact
+from .views import custom_login_required, invoice_data
 
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.2")
@@ -44,65 +32,26 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July",
           "August", "September", "October", "November", "December"]
 
 
-# ------------------------------------------------------------- invoice figures
-_capture = threading.local()
-
-
-def _capturing(generate_pdf):
-    """Wrap views.generate_pdf so the invoice data can be read on its way in.
-
-    Only active while ``invoice_figures`` runs on this thread; otherwise it is a
-    plain pass-through, so Download PDF and Send Email behave exactly as before.
-    """
-    def wrapper(*args, **kwargs):
-        if getattr(_capture, "on", False):
-            _capture.data = kwargs
-        return generate_pdf(*args, **kwargs)
-    wrapper._smartbill_capture = True
-    return wrapper
-
-
-if not getattr(views.generate_pdf, "_smartbill_capture", False):
-    views.generate_pdf = _capturing(views.generate_pdf)
-
-
 def invoice_figures(company_code: str):
-    """Run the existing invoice view and return (data, error)."""
-    req = HttpRequest()
-    req.method = "GET"
-    req.GET = QueryDict(mutable=True)
-    req.GET["company_code"] = company_code
-    _capture.on, _capture.data = True, None
+    """The figures printed on the company's invoice PDF, as (data, error)."""
     try:
-        resp = views.download_pdf(req)
-    finally:
-        _capture.on = False
-    data = _capture.data
-    if resp.status_code != 200 or not data:
-        return None, resp.content.decode(errors="ignore") or "Could not read the invoice figures."
-    return data, None
-
-
-# ----------------------------------------------------------------- ML context
-def _artifact(name: str):
-    path = Path(settings.ML_STORE) / "artifacts" / f"{name}.json"
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+        data, error, _ = invoice_data(company_code)
+    except Exception as exc:
+        return None, f"Could not read the invoice figures: {exc}"
+    return data, error
 
 
 def ml_context(company_code: str, invoice_month: str | None) -> dict:
     """Segment and anomaly alerts for one company (empty if models are not trained)."""
     out = {}
-    seg = _artifact("segments")
+    seg = load_artifact("segments")
     if seg:
         row = next((c for c in seg.get("companies", []) if c.get("company_code") == company_code), None)
         if row:
             out["customer_segment"] = row["segment"]
             out["average_transactions_per_month"] = round(row["txn_per_month"])
             out["monthly_growth_percent"] = round(row["growth"] * 100, 1)
-    an = _artifact("anomalies")
+    an = load_artifact("anomalies")
     # alerts are only relevant if they were scored on the month being invoiced
     if an and invoice_month and an.get("month") == invoice_month:
         alerts = [a for a in an.get("top", []) if a.get("company_code") == company_code][:3]
@@ -143,7 +92,6 @@ def build_facts(company_code: str, inv: dict) -> dict:
     return facts
 
 
-# ------------------------------------------------------------------- the LLM
 SYSTEM_PROMPT = """You write short, professional invoice emails for a bank's cash management team.
 Rules:
 - Use ONLY the facts in the JSON you are given. Never invent numbers, dates, names or products.
@@ -210,7 +158,6 @@ def ask_ollama(facts: dict, previous: str | None = None, problems: list[str] | N
     return resp.json()["message"]["content"].strip()
 
 
-# ------------------------------------------------------------- number check
 _NUM = re.compile(r"\d[\d,]*(?:\.\d+)?")
 
 
@@ -286,7 +233,6 @@ def write_draft(facts: dict, ask=None) -> tuple[str, list[str]]:
     return draft, bad
 
 
-# --------------------------------------------------------------------- view
 @custom_login_required
 @require_POST
 def ai_draft_email(request):

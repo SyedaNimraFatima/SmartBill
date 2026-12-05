@@ -3,9 +3,9 @@
     python benchmarks/benchmark_charges.py                    # 100k, 500k, 1M rows
     python benchmarks/benchmark_charges.py --sizes 1000000 8000000 --skip-rowwise-above 2000000
 
-* The SQL is read **verbatim from ``views.home_view``** at runtime (no copy to
-  drift out of date). Only the ORDER BY placeholder is filled in and the
-  pagination is dropped, so the full result set is computed.
+* The SQL is read from ``views.home_view`` at runtime, so it cannot drift from
+  the app. Only the ORDER BY placeholder is filled in and the pagination is
+  dropped, so the full result set is computed.
 * Runs in a separate database (``smartbill_bench`` by default) that the script
   creates and fills with synthetic data - your real tables are never touched.
 * Every run also checks that SQL and pandas agree on commission, FED and
@@ -17,7 +17,6 @@ Django (defaults: localhost:5432, postgres/post123).
 from __future__ import annotations
 
 import argparse
-import inspect
 import io
 import json
 import os
@@ -92,6 +91,20 @@ def timed(fn, repeats):
     return statistics.median(times), result
 
 
+def _summary(results: list[dict]) -> str:
+    """Describe the largest run from its own timings, so the text always matches the table."""
+    r = max(results, key=lambda x: x["rows"])
+    sql, pd_mem, pd_db = r["postgres_sql_s"], r["pandas_s"], r["pandas_incl_fetch_s"]
+    text = f"At {r['rows']:,} rows: "
+    text += (f"pandas on data already in memory is fastest ({pd_mem:.2f} s vs {sql:.2f} s for the SQL). "
+             if pd_mem < sql else f"the SQL is fastest ({sql:.2f} s vs {pd_mem:.2f} s for in-memory pandas). ")
+    text += (f"Counting the time to fetch the rows from PostgreSQL, pandas takes {pd_db:.2f} s, so the "
+             f"in-database query is {pd_db / sql:.1f}x faster for data that lives in PostgreSQL. "
+             if pd_db > sql else f"Including the fetch from PostgreSQL, pandas takes {pd_db:.2f} s. ")
+    worst = max(x["max_abs_diff_pkr"] for x in results)
+    return text + f"Largest SQL vs pandas difference on any company/product: PKR {worst:.2f}."
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--sizes", type=int, nargs="+", default=[100_000, 500_000, 1_000_000])
@@ -156,10 +169,8 @@ def main(argv=None):
         rw = "-" if r["rowwise_python_s"] is None else f"{r['rowwise_python_s']:.1f} s"
         lines.append(f"| {r['rows']:,} | {r['postgres_sql_s']:.2f} s | {r['pandas_s']:.2f} s | {r['pandas_incl_fetch_s']:.2f} s | {rw} | "
                      f"PKR {r['max_abs_diff_pkr']:.2f} |")
-    lines += ["", "Row-by-row Python stands in for per-row spreadsheet formulas (lookup the rate, compute "
-              "the charge, accumulate). In-memory pandas is fastest once the data is already loaded, but the data "
-              "lives in PostgreSQL: counting the fetch, the in-database query wins, and it also avoids holding "
-              "8M+ rows in the web server's memory. Max diff is rounding (<= PKR 0.01 per company/product)."]
+    lines += ["", "Row-by-row Python stands in for per-row spreadsheet formulas (look up the rate, compute "
+              "the charge, accumulate).", "", _summary(results)]
     (OUT / "results.md").write_text("\n".join(lines) + "\n")
     (OUT / "results.json").write_text(json.dumps(results, indent=2))
     print("\n".join(lines))

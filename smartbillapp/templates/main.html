@@ -1216,13 +1216,6 @@ function debouncedSearch(event) {
     }, 500);
 }
 
-function changeItemsPerPage(pageSize) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('page_size', pageSize);
-    url.searchParams.set('page', 1); // Reset to the first page
-    window.location.href = url.toString();
-}
-
 function applySort(field) {
     const url = new URL(window.location.href);
     const currentSortField = url.searchParams.get('sort');
@@ -1250,22 +1243,6 @@ function changePageSize(value) {
     urlParams.set('page', 1); // Reset to first page
 
     // Preserve other parameters
-    if (urlParams.has('search')) {
-        urlParams.set('search', urlParams.get('search'));
-    }
-    if (urlParams.has('status')) {
-        urlParams.set('status', urlParams.get('status'));
-    }
-
-    window.location.search = urlParams.toString();
-}
-
-function navigateToPage(page) {
-    const urlParams = new URLSearchParams(window.location.search);
-    urlParams.set('page', page);
-
-    // Preserve other parameters
-    urlParams.set('page_size', urlParams.get('page_size') || '15');
     if (urlParams.has('search')) {
         urlParams.set('search', urlParams.get('search'));
     }

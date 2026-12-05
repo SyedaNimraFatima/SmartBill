@@ -1,9 +1,9 @@
 """Transaction anomaly detection with Isolation Forest.
 
-Deployment framing: when a new month is uploaded, every transaction is scored
-against the behaviour of the *same company* in previous months. Features are
-deliberately relative to each company's own history, so a PKR 5m pay order is
-normal for a corporate but unusual for a small retailer.
+When a new month is uploaded, each transaction is scored against the same
+company's behaviour in previous months. The features are relative to that
+history, so a PKR 5m pay order is normal for a corporate but unusual for a
+small retailer.
 
 Features (all computed from prior months only - no leakage from the month
 being scored):

@@ -6,7 +6,7 @@ pandas>=2.0
 numpy
 matplotlib
 plotly
-xhtml2pdf
+reportlab
 requests
 
 # ML layer

@@ -1,14 +1,9 @@
-"""Python reference implementation of SmartBill's charge rules.
+"""SmartBill's charge rules in Python, for tests and benchmarks.
 
-The production calculation lives in PostgreSQL (the CTE/JOIN query in
-``views.home_view``) and is **not** replaced by this module. This module exists
-for three reasons:
-
-1. to unit-test the business rules in isolation (``tests/test_charges.py``);
-2. to cross-check the SQL: ``tests/test_sql_parity.py`` asserts the SQL and
-   this implementation agree to the paisa on synthetic data;
-3. to benchmark the SQL against pandas and row-by-row processing
-   (``benchmarks/benchmark_charges.py``).
+Billing itself runs in PostgreSQL (the query in ``views.home_view``). This copy
+is used to unit-test the rules (tests/test_charges.py), to check the SQL gives
+the same totals (tests/test_sql_parity.py), and as the pandas and row-by-row
+baselines in benchmarks/benchmark_charges.py.
 
 Rules (mirroring the SQL CASE expression):
 
