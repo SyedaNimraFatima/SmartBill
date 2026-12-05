@@ -70,3 +70,26 @@ def test_monthly_holt_winters_fixes_the_daily_version(small_data):
     summ = forecasting.summarise_backtest(forecasting.backtest(s, n_months=3)).groupby("model")["month_mape"].mean()
     assert summ["ets_monthly"] < summ["ets"]
     assert summ["ets_monthly"] < summ["seasonal_naive"]
+
+
+def test_report_text_is_written_from_the_results():
+    from ml import pipeline
+    e = {"isolation_forest": {"precision": 0.316},
+         "recall_by_type": {"amount_spike": {"zscore_rule": 1.0, "isolation_forest": 0.85},
+                            "burst": {"zscore_rule": 0.0, "isolation_forest": 0.9}}}
+    text = pipeline._anomaly_summary(e)
+    assert "Isolation Forest has higher recall on burst (90% vs 0%)." in text
+    assert "The z-score rule has higher recall on amount spike (100% vs 85%)." in text
+    assert "32%" in text
+
+
+def test_benchmark_summary_follows_the_timings():
+    import pytest
+    pytest.importorskip("psycopg2")
+    from benchmarks import benchmark_charges as bc
+    rows = [{"rows": 1_000_000, "postgres_sql_s": 2.4, "pandas_s": 0.7, "pandas_incl_fetch_s": 6.6,
+             "max_abs_diff_pkr": 0.01}]
+    text = bc._summary(rows)
+    assert "pandas on data already in memory is fastest" in text and "2.8x faster" in text
+    rows[0]["pandas_incl_fetch_s"] = 1.0
+    assert "faster" not in bc._summary(rows)

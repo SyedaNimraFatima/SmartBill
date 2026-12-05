@@ -234,13 +234,14 @@ def write_report(fc: dict, seg: dict, an: dict, meta: dict) -> None:
             lo, hi = d["interval_80"]
             L.append(f"| {prod} | " + " | ".join(cells) + f" | {d['forecast_total']:,.0f} | {lo:,.0f} - {hi:,.0f} |")
         L.append("")
-    L.append("**Why Holt-Winters fails on daily data, and the fix.** Holt-Winters fitted on daily values "
-             "fails here because it extrapolates the month-end salary spike: every training window ends on that "
-             "peak, and the model treats the latest level as the new normal, so it forecasts a whole month at "
-             "peak volume. This motivated the calendar-aware gradient boosting model, which separates *how much* "
-             "(monthly level) from *when* (daily shape). The same lesson fixes Holt-Winters: fitted on monthly "
-             "totals, where the spike sits inside each total instead of being the last data point, its error "
-             "drops to the low single digits. Each product uses whichever model had the lowest backtest error.\n")
+    daily_err = np.mean([cnt[p]["backtest"]["ets"]["month_mape"] for p in prods])
+    monthly_err = np.mean([cnt[p]["backtest"]["ets_monthly"]["month_mape"] for p in prods])
+    L.append(f"**Holt-Winters on daily values vs monthly totals.** Averaged over products, the daily fit's "
+             f"monthly-total error was {daily_err:.1%} and the monthly-totals fit's was {monthly_err:.1%}. "
+             "Every daily training window ends on the month-end salary peak, and a local-level model carries "
+             "that last level forward, so the daily fit tends to forecast a whole month at peak volume; "
+             "monthly totals contain the spike instead of ending on it. Each product uses the model with the "
+             "lowest backtest error (bold in the tables above).\n")
 
     L.append("## 2. Customer segmentation\n")
     L.append(f"Features ({len(seg['features'])}): " + ", ".join(f"`{f}`" for f in seg["features"]) +
@@ -286,21 +287,40 @@ def write_report(fc: dict, seg: dict, an: dict, meta: dict) -> None:
         L.append("|---|---:|---:|---:|")
         for t, v in e["recall_by_type"].items():
             L.append(f"| {t} | {v['n']} | {v['zscore_rule']:.0%} | {v['isolation_forest']:.0%} |")
-        L.append("\nThe z-score rule only sees amounts, so it catches every amount spike but none of the "
-                 "duplicate-style bursts. Isolation Forest trades a little amount-spike recall for catching "
-                 "bursts and unusual products. Precision is limited partly because genuinely extreme but "
-                 "un-injected transactions also get flagged - in production these are exactly what an analyst "
-                 "would review.\n")
+        L.append("\n" + _anomaly_summary(e) + "\n")
     L.append(f"Latest month ({an['month']}): {an['n_scored']:,} transactions scored, "
              f"{an['n_flagged']} flagged, grouped into {an['n_alerts']} alerts.\n")
     L.append("## Limitations\n")
     L.append("- Synthetic results validate the method, not real-world accuracy; rerun on real history "
              "(`manage.py ml_import_history`) and report aggregate metrics only.\n"
              "- Eid dates are approximate (moon sighting) and must be extended each year in `ml/config.py`.\n"
-             "- Forecast intervals are empirical from 6 backtest months, so they are coarse.\n"
+             f"- Forecast intervals are empirical from {len(fc['backtest_months'])} backtest months, so they are coarse.\n"
              "- Segments are re-fitted on each run; names are generated from centroids, so the same "
              "company can move segment as its behaviour changes - by design.\n")
     (R / "model_report.md").write_text("\n".join(L))
+
+
+def _anomaly_summary(e: dict) -> str:
+    """One paragraph comparing the two detectors, written from this run's numbers."""
+    def join(items):
+        return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+    better_if, better_rule = [], []
+    for t, v in e["recall_by_type"].items():
+        name, i_f, rule = t.replace("_", " "), v["isolation_forest"], v["zscore_rule"]
+        if i_f > rule + 0.05:
+            better_if.append(f"{name} ({i_f:.0%} vs {rule:.0%})")
+        elif rule > i_f + 0.05:
+            better_rule.append(f"{name} ({rule:.0%} vs {i_f:.0%})")
+    parts = ["The z-score rule only looks at amounts."]
+    if better_if:
+        parts.append(f"Isolation Forest has higher recall on {join(better_if)}.")
+    if better_rule:
+        parts.append(f"The z-score rule has higher recall on {join(better_rule)}.")
+    prec = e["isolation_forest"]["precision"]
+    parts.append(f"Isolation Forest precision is {prec:.0%}; flags on transactions that are extreme but were "
+                 "not injected count against it, although they are what an analyst would want to review.")
+    return " ".join(parts)
 
 
 def main(argv=None):

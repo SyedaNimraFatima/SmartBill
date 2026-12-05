@@ -1,4 +1,4 @@
-from django.urls import path, include
+from django.urls import path
 from . import views
 from . import ml_views
 from . import invoice_email
@@ -6,7 +6,7 @@ from . import ai_email
 
 urlpatterns = [
 
-    #Insights Page
+    # Login Page
     path('', views.login_view, name='login_view'),
 
     # Home Page
@@ -34,7 +34,6 @@ urlpatterns = [
     path('update-branch/<str:branchcode>/', views.update_branch, name='update-branch'),
     path('delete-branch/<str:branchcode>/', views.delete_branch, name='delete-branch'),
     path('view-branches/', views.view_branches, name='view-branches'),
-    path('diagnostic/', views.diagnostic_view, name='diagnostic'),
 
     #Email Page
     path('download_pdf/', views.download_pdf, name='download_pdf'),

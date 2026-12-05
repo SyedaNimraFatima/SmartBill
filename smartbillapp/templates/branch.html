@@ -9,7 +9,7 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 
     <style>
         :root {
@@ -1012,7 +1012,7 @@
     </div>
 
     <!-- Bootstrap JS -->
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -1089,12 +1089,6 @@
             filterBranches();
         }
 
-        // Edit Branch (Example Function)
-        function editBranch(branchCode) {
-            alert(`Edit functionality for branch code: ${branchCode}`);
-            // Add modal or edit form logic here
-        }
-
         // Delete Branch
         function deleteBranch(branchCode) {
             if (confirm('Are you sure you want to delete this branch?')) {
@@ -1109,12 +1103,6 @@
                 })
                 .catch(error => console.error('Error deleting branch:', error));
             }
-        }
-
-        // Get CSRF Token
-        function getCSRFToken() {
-            const cookieValue = document.cookie.split(';').find(cookie => cookie.trim().startsWith('csrftoken='));
-            return cookieValue ? cookieValue.split('=')[1] : '';
         }
 
 // Open Edit Modal with Prefilled Data

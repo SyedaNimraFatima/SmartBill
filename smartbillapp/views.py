@@ -1,43 +1,38 @@
 from django.contrib import messages
-import smtplib
 from django.contrib.auth import logout
-from django.contrib.auth import authenticate, login
-from django.urls import reverse
+from django.contrib.auth.hashers import check_password, identify_hasher, make_password
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.http import FileResponse, JsonResponse, HttpResponse
-from django.views.decorators.csrf import csrf_exempt
 from django.shortcuts import render, redirect
-from openpyxl.styles import Alignment
 from django.db import connection, transaction
-from datetime import datetime, timedelta
-from calendar import month_name
+from datetime import datetime
+from functools import wraps
 from math import ceil
 import pandas as pd
 import openpyxl
 import json
 import os
 from django.views.decorators.http import require_GET
-from django.template.loader import render_to_string
 from .emailPDF import generate_pdf
 import io
 import zipfile
-from django.contrib.auth.decorators import login_required
 from .insights import generate_interactive_pie_chart, ibft_card, coc_card, bchq_card, chq_outsource_card, fetch_leaderboard, fetch_daily_trend
-from django.contrib.sessions.backends.db import SessionStore
-from django.utils.timezone import now
-import hashlib
-import uuid
-import time
-from django.conf import settings
-from openpyxl import load_workbook
+from django.utils.crypto import constant_time_compare
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
 
 def custom_login_required(view_func):
-    """ Custom decorator to check if the user is authenticated via session. """
+    """Only let logged-in sessions through.
+
+    Page loads are redirected to the login page. POST/DELETE requests come from
+    the pages' own scripts, so they get a JSON error the page can display.
+    """
+    @wraps(view_func)
     def wrapper(request, *args, **kwargs):
         if not request.session.get('is_authenticated', False):
-            return redirect('/login/')  # Redirect to login if not authenticated
+            if request.method != 'GET':
+                return JsonResponse({'error': 'Your session has expired. Please log in again.'}, status=401)
+            return redirect('/login/')
         return view_func(request, *args, **kwargs)
     return wrapper
 
@@ -254,7 +249,7 @@ GROUP BY a.company_code, a.payment_mode, c.fed_rates, b.fixed_or_not_fixed,
     })
 #------------------------------------------- Upload Excel Transaction of the Month -------------------------------------------
 
-@csrf_exempt
+@custom_login_required
 def upload_file_view(request):
     if request.method == 'POST' and request.FILES.get('file'):
         uploaded_file = request.FILES['file']
@@ -386,6 +381,7 @@ def upload_file_view(request):
     return JsonResponse({'error': 'Invalid request'}, status=400)
 
 #------------------------------------------- Throw an error on Missing companies ---------------------------------------------
+@custom_login_required
 @require_GET
 def download_missing_records(request):
     file_path = request.GET.get('file')
@@ -422,6 +418,7 @@ def download_missing_records(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 #------------------------------------------- Download Calculated Bulk Transactions of the Month ------------------------------
+@custom_login_required
 def bulk_export_view(request):
     try:
         # Query to fetch the required data
@@ -778,6 +775,7 @@ def settings_view(request):
     })
 
 #------------------------------------------- Add Company ---------------------------------------------------------------------
+@custom_login_required
 def add_company_view(request):
     if request.method == 'POST':
         try:
@@ -950,6 +948,7 @@ def add_company_view(request):
 
     return render(request, 'settings.html')
 #------------------------------------------- Add Update Delete Branches ------------------------------------------------------
+@custom_login_required
 def add_branch_view(request):
     if request.method == 'POST':
         try:
@@ -996,6 +995,7 @@ def add_branch_view(request):
     return JsonResponse({"error": "Invalid request method."}, status=405)
 
 # Get All Branches
+@custom_login_required
 def get_branches(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT branchcode, branchname, region, province, commission_rate, fed_rates FROM branchdetails")
@@ -1006,6 +1006,7 @@ def get_branches(request):
     return JsonResponse(branches, safe=False)
 
 # Fetch Branch Details for Edit Modal
+@custom_login_required
 def get_branch(request, branchcode):
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -1025,6 +1026,7 @@ def get_branch(request, branchcode):
 from django.db import IntegrityError
 
 # Update Branch
+@custom_login_required
 def update_branch(request, branchcode):
     if request.method == 'POST':
         try:
@@ -1060,6 +1062,7 @@ def update_branch(request, branchcode):
     return JsonResponse({"success": False, "error": "Invalid request method!"})
 
 # Delete Branch
+@custom_login_required
 def delete_branch(request, branchcode):
     if request.method == 'DELETE':
         with connection.cursor() as cursor:
@@ -1113,7 +1116,7 @@ def view_branches(request):
 
     return render(request, 'branch.html', context)
 #------------------------------------------- Update Company ------------------------------------------------------------------
-@csrf_exempt
+@custom_login_required
 def update_company_view(request):
     if request.method == 'POST':
         try:
@@ -1230,6 +1233,7 @@ def update_company_view(request):
 
     return JsonResponse({"error": "Invalid request method."}, status=405)
 #------------------------------------------- Delete Company ------------------------------------------------------------------
+@custom_login_required
 def delete_company_view(request):
     if request.method == 'POST':
         # Retrieve necessary fields from form data
@@ -1280,7 +1284,7 @@ def delete_company_view(request):
 
     return redirect('settings')  # Redirect if not a POST request
 
-@csrf_exempt
+@custom_login_required
 def bulk_import_companies(request):
     if request.method == 'POST' and request.FILES.get('file'):
         uploaded_file = request.FILES['file']
@@ -1407,42 +1411,6 @@ def bulk_import_companies(request):
 
     return JsonResponse({'error': 'Invalid request. Please upload a file.'}, status=400)
 
-def format_rate(
-    fixed_or_not_fixed, rate_type,
-    charges_per_transaction, charges_percentage,
-    condition_1_operator, condition_1_amount, condition_1_charge,
-    condition_2_operator, condition_2_amount, condition_2_charge
-):
-    """
-    Generate a human-readable description of the rate structure
-    for display in the 'settings.html' table.
-    """
-    if fixed_or_not_fixed == 'not_fixed':
-        # If there's a numeric value, display it; else "N/A".
-        display_rate = charges_per_transaction if charges_per_transaction else 'N/A'
-        return f"Dynamic Rate: {display_rate} PKR/txn"
-
-    elif fixed_or_not_fixed == 'fixed':
-        if rate_type == 'per_transaction_or_percentage':
-            display_charge_txn = charges_per_transaction if charges_per_transaction else '0.00'
-            display_charge_pct = charges_percentage if charges_percentage else '0.00'
-            return f"Fixed: {display_charge_txn} PKR/txn OR {display_charge_pct}%"
-        elif rate_type == 'throughput_conditions':
-            c1_op = condition_1_operator or '?'
-            c1_amt = condition_1_amount if condition_1_amount else 'N/A'
-            c1_charge = condition_1_charge if condition_1_charge else 'N/A'
-
-            c2_op = condition_2_operator or '?'
-            c2_amt = condition_2_amount if condition_2_amount else 'N/A'
-            c2_charge = condition_2_charge if condition_2_charge else 'N/A'
-
-            return (
-                f"Throughput: If total {c1_op} {c1_amt}, charge {c1_charge} PKR; "
-                f"Else if total {c2_op} {c2_amt}, charge {c2_charge} PKR"
-            )
-
-    return "Unknown Rate Structure"
-
 def format_rate(fixed_or_not_fixed, rate_type, charges_per_transaction, charges_percentage,
                 condition_1_operator, condition_1_amount, condition_1_charge,
                 condition_2_operator, condition_2_amount, condition_2_charge):
@@ -1465,6 +1433,7 @@ def format_rate(fixed_or_not_fixed, rate_type, charges_per_transaction, charges_
     return "Unknown Rate Structure"
 
 #------------------------------------------- Email Invoices ------------------------------------------------------------------
+@custom_login_required
 def invoice_index_view(request):
     # Get query parameters
     status = request.GET.get('status', 'all')
@@ -1739,15 +1708,15 @@ GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charg
         return render(request, 'email.html', {'error': f'An error occurred: {str(e)}'})
 
 #------------------------------------------- Individual Email PDF ------------------------------------------------------------
-def download_pdf(request):
-    company_code = request.GET.get('company_code')
-    if not company_code:
-        return HttpResponse("No company code provided", status=400)
+def invoice_data(company_code):
+    """Invoice figures for one company, in the form generate_pdf takes them.
 
-    try:
-        # Fetch transaction data
-        with connection.cursor() as cursor:
-            cursor.execute("""
+    Returns (data, error, status). Download PDF, Send Email and Draft with AI all
+    use this, so the email and the AI draft quote the same numbers as the PDF.
+    """
+    # Fetch transaction data
+    with connection.cursor() as cursor:
+        cursor.execute("""
                    SELECT
     a.payment_mode AS transaction_type,
     COUNT(a.referemce_number) AS total_transactions,
@@ -1850,70 +1819,84 @@ LEFT JOIN public.branchdetails c ON b.branch_code = c.branchcode
 WHERE a.company_code = %s
 GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charges_per_transaction, b.charges_percentage, b.condition_1_amount, b.condition_1_charge, b.condition_2_charge
 """, [company_code])
-            rows = cursor.fetchall()
+        rows = cursor.fetchall()
 
-        # Fetch company details
-        with connection.cursor() as cursor:
-            cursor.execute("""
+    # Fetch company details
+    with connection.cursor() as cursor:
+        cursor.execute("""
                 SELECT company_name, address_line_1, address_line_2
                 FROM paymentcompanydetails
                 WHERE co_code = %s
-            """, [company_code])
-            company_details = cursor.fetchone()
+        """, [company_code])
+        company_details = cursor.fetchone()
 
-        if not company_details:
-            return HttpResponse("Company not found", status=404)
+    if not company_details:
+        return None, "Company not found", 404
 
-        # Extract company details
-        company_name, address_line_1, address_line_2 = company_details
+    # Extract company details
+    company_name, address_line_1, address_line_2 = company_details
 
-        transactions = []
-        for row in rows:
-            try:
-                transactions.append({
-                    "payment_mode": row[0],
-                    "total_transactions": int(row[1]),
-                    "total_amount": float(row[2]),
-                    "fixed_or_not_fixed": row[3],
-                    "rate_type": row[4],
-                    "commission_charged": float(row[5]) if row[5] is not None else 0,  # AT_commission_charged
-                    "fed_charged": float(row[6]) if row[6] is not None else 0,        # fed_charged
-                    "fed_rates": float(row[7]) if row[7] is not None else 0,          # fed_rates
-                    "total_charged": float(row[8]) if row[8] is not None else 0,      # total_charged
-                    "publish_month": row[9].strip(),                                  # publish_month
-                    "publish_year": row[10]                                           # publish_year
-                })
-            except (ValueError, TypeError) as e:
-                print(f"Error processing row: {row}, Error: {str(e)}")
-                continue
+    transactions = []
+    for row in rows:
+        try:
+            transactions.append({
+                "payment_mode": row[0],
+                "total_transactions": int(row[1]),
+                "total_amount": float(row[2]),
+                "fixed_or_not_fixed": row[3],
+                "rate_type": row[4],
+                "commission_charged": float(row[5]) if row[5] is not None else 0,  # AT_commission_charged
+                "fed_charged": float(row[6]) if row[6] is not None else 0,        # fed_charged
+                "fed_rates": float(row[7]) if row[7] is not None else 0,          # fed_rates
+                "total_charged": float(row[8]) if row[8] is not None else 0,      # total_charged
+                "publish_month": row[9].strip(),                                  # publish_month
+                "publish_year": row[10]                                           # publish_year
+            })
+        except (ValueError, TypeError) as e:
+            print(f"Error processing row: {row}, Error: {str(e)}")
+            continue
 
-        if transactions:
-            publish_month = transactions[0]['publish_month']
-            publish_year = transactions[0]['publish_year']
-        else:
-            publish_month = "Unknown"
-            publish_year = "Unknown"
+    if transactions:
+        publish_month = transactions[0]['publish_month']
+        publish_year = transactions[0]['publish_year']
+    else:
+        publish_month = "Unknown"
+        publish_year = "Unknown"
 
 
-        # Calculate overall total_charged
-        total_charged = sum(trans["total_charged"] for trans in transactions)
+    # Calculate overall total_charged
+    total_charged = sum(trans["total_charged"] for trans in transactions)
 
-        # Get current date information
-        current_date = datetime.now()
+    # Get current date information
+    current_date = datetime.now()
 
-        pdf = generate_pdf(
-            company_name=company_name,
-            current_date=current_date.strftime("%B %d, %Y"),
-            co_code=company_code,
-            publish_month=publish_month,
-            publish_year=publish_year,
-            address_line_1=address_line_1,
-            address_line_2=address_line_2,
-            transactions=transactions,
-            total_charged=total_charged,
-            logo_path="smartbillapp/static/Images/Logo.png"
-        )
+    data = dict(
+        company_name=company_name,
+        current_date=current_date.strftime("%B %d, %Y"),
+        co_code=company_code,
+        publish_month=publish_month,
+        publish_year=publish_year,
+        address_line_1=address_line_1,
+        address_line_2=address_line_2,
+        transactions=transactions,
+        total_charged=total_charged,
+        logo_path="smartbillapp/static/Images/Logo.png"
+    )
 
+    return data, None, 200
+
+
+@custom_login_required
+def download_pdf(request):
+    company_code = request.GET.get('company_code')
+    if not company_code:
+        return HttpResponse("No company code provided", status=400)
+
+    try:
+        data, error, status = invoice_data(company_code)
+        if error:
+            return HttpResponse(error, status=status)
+        pdf = generate_pdf(**data)
         response = HttpResponse(pdf, content_type='application/pdf')
         response['Content-Disposition'] = f'attachment; filename="Invoice_{company_code}.pdf"'
         return response
@@ -1922,6 +1905,7 @@ GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charg
         return HttpResponse(f"An error occurred: {str(e)}", status=500)
 
 #------------------------------------------- Bulk Email PDF ------------------------------------------------------------------
+@custom_login_required
 def download_bulk_emails(request):
     try:
         # Step 1: Fetch all unique company codes
@@ -2123,60 +2107,6 @@ GROUP BY a.payment_mode, c.fed_rates, b.fixed_or_not_fixed, b.rate_type, b.charg
     except Exception as e:
         return HttpResponse(f"An error occurred: {str(e)}", status=500)
 
-#------------------------------------------- Diagnostic View for Database Testing ----------------------------------------
-@custom_login_required
-def diagnostic_view(request):
-    """Diagnostic view to test database connectivity and query results"""
-    diagnostic_info = []
-    
-    try:
-        with connection.cursor() as cursor:
-            # Test 1: Check if table exists
-            cursor.execute("""
-                SELECT EXISTS (
-                    SELECT FROM information_schema.tables 
-                    WHERE table_name = 'paymentcompanydetails'
-                )
-            """)
-            table_exists = cursor.fetchone()[0]
-            diagnostic_info.append(f"Table 'paymentcompanydetails' exists: {table_exists}")
-            
-            if table_exists:
-                # Test 2: Count total records
-                cursor.execute("SELECT COUNT(*) FROM paymentcompanydetails")
-                total_count = cursor.fetchone()[0]
-                diagnostic_info.append(f"Total records in table: {total_count}")
-                
-                # Test 3: Get first 5 records
-                cursor.execute("SELECT co_code, company_name FROM paymentcompanydetails LIMIT 5")
-                sample_records = cursor.fetchall()
-                diagnostic_info.append(f"Sample records (first 5):")
-                for i, record in enumerate(sample_records, 1):
-                    diagnostic_info.append(f"  {i}. Code: {record[0]}, Name: {record[1]}")
-                
-                # Test 4: Test the exact query from settings_view
-                search_pattern = "%%"
-                cursor.execute("""
-                    SELECT COUNT(*)
-                    FROM paymentcompanydetails
-                    WHERE
-                        CAST(COALESCE(company_name, '') AS TEXT) ILIKE %s OR
-                        CAST(COALESCE(co_code, '') AS TEXT) ILIKE %s OR
-                        CAST(COALESCE(branch_code, '') AS TEXT) ILIKE %s OR
-                        CAST(COALESCE(debit_ac_no, '') AS TEXT) ILIKE %s OR
-                        CAST(COALESCE(products, '') AS TEXT) ILIKE %s OR
-                        CAST(COALESCE(fixed_or_not_fixed, '') AS TEXT) ILIKE %s
-                """, [search_pattern]*6)
-                filtered_count = cursor.fetchone()[0]
-                diagnostic_info.append(f"Records matching settings query filter: {filtered_count}")
-                
-    except Exception as e:
-        diagnostic_info.append(f"Database Error: {str(e)}")
-    
-    # Return as plain text response for easy reading
-    response_text = "\n".join(diagnostic_info)
-    return HttpResponse(f"<pre>{response_text}</pre>", content_type="text/html")
-
 #------------------------------------------- Voucher -------------------------------------------------------------------------
 @custom_login_required
 def voucher_view(request):
@@ -2363,6 +2293,7 @@ ORDER BY company_code;
     return render(request, 'voucher.html', context)
 
 #------------------------------------------- Monthly Voucher Download --------------------------------------------------------
+@custom_login_required
 def voucher_bulk_export_view(request):
     current_month = datetime.now().strftime('%m')
     current_year = datetime.now().strftime('%Y')
@@ -2580,14 +2511,27 @@ def insights(request):
     })
 
 #------------------------------------------- Login ------------------------------------------------------------------
-# Secure session token generation
-# --- Generate secure session token ---
-def generate_session_token(username):
-    secret_key = settings.SECRET_KEY
-    salt = uuid.uuid4().hex
-    timestamp = str(int(time.time()))
-    raw_token = f"{username}{secret_key}{salt}{timestamp}"
-    return hashlib.sha256(raw_token.encode()).hexdigest()
+def _password_matches(username, password, stored):
+    """Check a password against the users table.
+
+    Passwords are stored as Django hashes. A row that still holds a plain-text
+    password is accepted once and replaced with a hash, so existing accounts
+    keep working without a manual migration.
+    """
+    try:
+        identify_hasher(stored)
+    except ValueError:
+        if not constant_time_compare(password, stored):
+            return False
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("UPDATE users SET password = %s WHERE username = %s",
+                               [make_password(password), username])
+        except Exception as exc:  # e.g. a password column too short for a hash
+            print(f"Could not upgrade the stored password for {username}: {exc}")
+        return True
+    return check_password(password, stored)
+
 
 # --- Rate limit tracking ---
 LOGIN_ATTEMPTS = {}
@@ -2609,24 +2553,19 @@ def login_view(request):
 
         try:
             with connection.cursor() as cursor:
-                cursor.execute(
-                    "SELECT username FROM users WHERE username = %s AND password = %s",
-                    [username, password]
-                )
-                user = cursor.fetchone()
+                cursor.execute("SELECT password FROM users WHERE username = %s", [username])
+                row = cursor.fetchone()
 
-            if not user:
+            if not row or not _password_matches(username, password, row[0]):
                 messages.error(request, 'Invalid credentials.')
                 LOGIN_ATTEMPTS[username] = (current_time, LOGIN_ATTEMPTS.get(username, (current_time, 0))[1] + 1)
                 return render(request, 'login.html')
 
-            # ✅ Masked name logic
+            # Show only initials in the sidebar, e.g. A**** B****
             formatted_name = ' '.join(part.capitalize() for part in username.split('.'))
             masked_name = ' '.join(part[0] + "*" * (len(part) - 1) for part in formatted_name.split())
 
-            # ✅ Save session data
             request.session['authenticated_user'] = masked_name
-            request.session['session_token'] = generate_session_token(username)
             request.session['is_authenticated'] = True
             request.session.set_expiry(1800)  # 30 min
 

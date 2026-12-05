@@ -1,17 +1,9 @@
-import matplotlib
-matplotlib.use('Agg')  # Forces Matplotlib to use a non-GUI backend
-
-import plotly.utils  # Required for JSON conversion
-
-import pandas as pd
-import matplotlib.pyplot as plt
-from django.db import connection
-from io import BytesIO
-import base64
+import json
 
 import pandas as pd
 import plotly.graph_objects as go
-import json
+import plotly.utils
+from django.db import connection
 
 #------------------------DONUT CHART FOR PRODUCTS---------------------------
 def fetch_insights_data():

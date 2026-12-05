@@ -3,24 +3,19 @@
 Target: daily transaction count and daily amount (PKR) for each product, summed
 to a monthly forecast for the month after the latest data.
 
-Three candidates are compared with a rolling-origin backtest (train on
-everything before month M, forecast all of month M, repeat for the last N
-months) and the best one per product/target is used for the live forecast:
+Four models are compared with a rolling-origin backtest (train on everything
+before month M, forecast all of month M, repeat for the last N months), and
+each product/target uses the one with the lowest error:
 
-* ``seasonal_naive`` - each weekday repeats its average over the last 4 weeks.
-  This is the baseline any model has to beat.
-* ``ets``            - Holt-Winters exponential smoothing fitted on *daily*
-  values (local level, weekly seasonality). Kept on purpose as a documented
-  failure: it carries the month-end salary spike forward (see ``_fc_ets``).
-* ``ets_monthly``    - the fix: Holt-Winters (damped additive trend) fitted on
-  *monthly totals* (how much), spread over the days with the calendar day
-  shape learned by ``GBMCalendar`` (when). Monthly totals have no salary
-  spike to extrapolate.
-* ``gbm_calendar``   - a two-level model: a trend + same-month-last-year
-  model of the monthly total, distributed over days by gradient-boosted trees
-  trained on calendar features (weekday, day of month, salary window, days to
-  month end, pre-Eid window, Eid holiday). Captures the month-end and Eid
-  effects that a weekly-seasonal model cannot.
+* ``seasonal_naive`` - each weekday repeats its average over the last 4 weeks
+  (the baseline).
+* ``ets``            - Holt-Winters on daily values with weekly seasonality.
+  Kept in the comparison because it fails on this data (see ``_fc_ets``).
+* ``ets_monthly``    - Holt-Winters on monthly totals, spread over the days
+  with the calendar shape from ``GBMCalendar``.
+* ``gbm_calendar``   - monthly total from a trend plus last year's same month,
+  spread over the days by gradient-boosted trees on calendar features
+  (weekday, day of month, salary window, days to month end, Eid).
 
 Monthly prediction intervals are empirical: the 80% interval is the point
 forecast +/- the 80th percentile of the absolute percentage errors the same
@@ -33,7 +28,6 @@ import warnings
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.linear_model import LinearRegression
 
 from . import config
 
@@ -62,7 +56,7 @@ def daily_series(tx: pd.DataFrame) -> dict[str, pd.DataFrame]:
     return out
 
 
-def calendar_features(dates: pd.DatetimeIndex, t0: pd.Timestamp) -> pd.DataFrame:
+def calendar_features(dates: pd.DatetimeIndex) -> pd.DataFrame:
     eids = pd.to_datetime(config.EID_DATES).values
     d = dates.values[:, None]
     delta = (eids[None, :] - d).astype("timedelta64[D]").astype(int)
@@ -70,12 +64,10 @@ def calendar_features(dates: pd.DatetimeIndex, t0: pd.Timestamp) -> pd.DataFrame
     since_last = np.where(delta <= 0, -delta, 999).min(axis=1)
     dim = dates.days_in_month
     return pd.DataFrame({
-        "t": (dates - t0).days,
         "dow": dates.dayofweek,
         "dom": dates.day,
         "days_to_month_end": dim - dates.day,
         "salary_window": ((dates.day >= dim - 4) | (dates.day <= 1)).astype(int),
-        "month": dates.month,
         "pre_eid": ((to_next >= 1) & (to_next <= 7)).astype(int),
         "eid_holiday": (since_last <= 2).astype(int),
     }, index=dates)
@@ -97,13 +89,11 @@ def _complete_months(y: pd.Series) -> pd.Series:
 
 
 def _fc_ets(y: pd.Series, horizon: pd.DatetimeIndex) -> np.ndarray:
-    """Holt-Winters on *daily* values: local level + additive weekly seasonality, log1p.
+    """Holt-Winters on daily values (local level, additive weekly seasonality, log1p).
 
-    This is the version that fails (30-150% monthly error in the backtest).
-    Every training window ends on the month-end salary peak, and a local-level
-    model treats that latest level as the new normal, so it forecasts a whole
-    month at peak volume. Kept in the comparison because the failure is what
-    motivated ``ets_monthly`` and the calendar-aware ``GBMCalendar``.
+    Every training window ends on the month-end salary peak and a local-level
+    model carries the last level forward, so this forecasts a whole month at
+    peak volume. Kept as the comparison that motivated ``ets_monthly``.
     """
     from statsmodels.tsa.holtwinters import ExponentialSmoothing
     z = np.log1p(y.clip(lower=0).to_numpy(float))
@@ -116,16 +106,11 @@ def _fc_ets(y: pd.Series, horizon: pd.DatetimeIndex) -> np.ndarray:
 
 
 def _fc_ets_monthly(y: pd.Series, horizon: pd.DatetimeIndex) -> np.ndarray:
-    """Holt-Winters on *monthly totals* (the fix for ``_fc_ets``).
+    """Holt-Winters (damped additive trend) on log monthly totals.
 
-    Fits exponential smoothing with a damped additive trend on log monthly
-    totals, so the month-end spike is inside each total instead of being the
-    last data point. A yearly seasonal term needs at least two full years of
-    training months, which the backtest windows do not have, so it is left out
-    (the same model is then used in the backtest and the live forecast).
-    The monthly total is spread over the days with the calendar day shape
-    (weekday, month-end salary window, Eid) learned by ``GBMCalendar``, so the
-    monthly-total error measures Holt-Winters alone.
+    No yearly seasonal term: it needs two full years of training months, which
+    the backtest windows do not have. The total is spread over the days with
+    ``GBMCalendar``'s day shape, so the monthly error measures Holt-Winters alone.
     """
     from statsmodels.tsa.holtwinters import ExponentialSmoothing
     monthly = _complete_months(y.clip(lower=0).astype(float))
@@ -167,7 +152,7 @@ class GBMCalendar:
 
     def fit(self, y: pd.Series):
         y = y.clip(lower=0).astype(float)
-        self.monthly = _complete_months(y)   # complete months only
+        self.monthly = _complete_months(y)
         return self.fit_shape(y)
 
     def fit_shape(self, y: pd.Series):
@@ -175,7 +160,7 @@ class GBMCalendar:
         y = y.clip(lower=0).astype(float)
         per = y.index.to_period("M")
         self.mean_daily = np.log1p(y).groupby(per).transform("mean")
-        X = calendar_features(y.index, y.index[0])[self.FEATURES]
+        X = calendar_features(y.index)[self.FEATURES]
         dev = np.log1p(y) - self.mean_daily
         common = dict(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,
                       min_samples_leaf=10, random_state=config.RANDOM_STATE)
@@ -200,10 +185,10 @@ class GBMCalendar:
 
     def day_shape(self, days: pd.DatetimeIndex) -> np.ndarray:
         """Relative volume of each day (unnormalised) from the calendar shape model."""
-        return np.exp(self.shape.predict(calendar_features(days, days[0])[self.FEATURES]))
+        return np.exp(self.shape.predict(calendar_features(days)[self.FEATURES]))
 
     def predict(self, horizon: pd.DatetimeIndex, quantile=None) -> np.ndarray:
-        X = calendar_features(horizon, horizon[0])[self.FEATURES]
+        X = calendar_features(horizon)[self.FEATURES]
         model = self.shape if quantile is None else self.qs[quantile]
         shape = np.exp(self.shape.predict(X))
         raw = np.exp(model.predict(X))

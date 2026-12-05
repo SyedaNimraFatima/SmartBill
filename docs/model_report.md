@@ -30,7 +30,7 @@ Forecast month: **2026-10**. Rolling-origin backtest over 2026-04, 2026-05, 2026
 | BCHQ | 8.8% | 78.2% | **3.5%** | 3.6% | 2,690,924,066 | 2,632,726,414 - 2,749,121,717 |
 | CHEQUE OUTSOURCING | 8.5% | 66.3% | 5.0% | **4.5%** | 1,139,280,025 | 1,080,893,721 - 1,197,666,329 |
 
-**Why Holt-Winters fails on daily data, and the fix.** Holt-Winters fitted on daily values fails here because it extrapolates the month-end salary spike: every training window ends on that peak, and the model treats the latest level as the new normal, so it forecasts a whole month at peak volume. This motivated the calendar-aware gradient boosting model, which separates *how much* (monthly level) from *when* (daily shape). The same lesson fixes Holt-Winters: fitted on monthly totals, where the spike sits inside each total instead of being the last data point, its error drops to the low single digits. Each product uses whichever model had the lowest backtest error.
+**Holt-Winters on daily values vs monthly totals.** Averaged over products, the daily fit's monthly-total error was 87.5% and the monthly-totals fit's was 2.6%. Every daily training window ends on the month-end salary peak, and a local-level model carries that last level forward, so the daily fit tends to forecast a whole month at peak volume; monthly totals contain the spike instead of ending on it. Each product uses the model with the lowest backtest error (bold in the tables above).
 
 ## 2. Customer segmentation
 
@@ -75,7 +75,7 @@ Evaluated on 563,783 transactions over 6 months with 995 injected anomalies.
 | burst | 763 | 0% | 90% |
 | unusual_product | 65 | 92% | 100% |
 
-The z-score rule only sees amounts, so it catches every amount spike but none of the duplicate-style bursts. Isolation Forest trades a little amount-spike recall for catching bursts and unusual products. Precision is limited partly because genuinely extreme but un-injected transactions also get flagged - in production these are exactly what an analyst would review.
+The z-score rule only looks at amounts. Isolation Forest has higher recall on burst (90% vs 0%) and unusual product (100% vs 92%). The z-score rule has higher recall on amount spike (100% vs 85%). Isolation Forest precision is 32%; flags on transactions that are extreme but were not injected count against it, although they are what an analyst would want to review.
 
 Latest month (2026-09): 96,527 transactions scored, 483 flagged, grouped into 309 alerts.
 

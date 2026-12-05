@@ -190,7 +190,7 @@ Each layer is covered by a test reproducing this failure (`tests/test_ai_email.p
 | Machine learning | scikit-learn (K-Means, Isolation Forest, gradient boosting, PCA), statsmodels (exponential smoothing) |
 | Generative AI | Ollama with `llama3.2`, run locally |
 | Visualisation | Plotly, Matplotlib |
-| Reporting | xhtml2pdf (PDF invoices), SMTP email |
+| Reporting | ReportLab (PDF invoices), SMTP email |
 | Frontend | Bootstrap 5, Font Awesome, HTML/CSS/JavaScript |
 | Quality and deployment | pytest, Docker, Docker Compose |
 

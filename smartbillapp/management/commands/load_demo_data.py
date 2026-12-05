@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 from django.conf import settings
+from django.contrib.auth.hashers import make_password
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection
 
@@ -55,7 +56,7 @@ class Command(BaseCommand):
                     return
                 raise CommandError("paymentcompanydetails is not empty - refusing to load demo data "
                                    "into what looks like a real database.")
-            raw = c.cursor  # psycopg2 cursor for COPY
+            raw = c.cursor  # the driver's own cursor, which has the COPY methods
             _copy(raw, "branchdetails", pd.read_csv(syn / "branchdetails.csv", dtype={"branchcode": str}))
             det = pd.read_csv(syn / "paymentcompanydetails.csv", dtype={"branch_code": str})
             _copy(raw, "paymentcompanydetails", det)
@@ -65,7 +66,7 @@ class Command(BaseCommand):
             c.execute("TRUNCATE TABLE paymentTransactions RESTART IDENTITY")
             _copy(raw, "paymentTransactions", month)
             c.execute("INSERT INTO users (username, password) VALUES (%s, %s) ON CONFLICT (username) DO NOTHING",
-                      [o["user"], o["password"]])
+                      [o["user"], make_password(o["password"])])
         self.stdout.write(self.style.SUCCESS(
             f"Loaded {len(det)} company/product configs and {len(month):,} transactions for "
             f"{latest:%B %Y}. Log in as {o['user']} / {o['password']}."))

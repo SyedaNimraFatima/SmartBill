@@ -1,12 +1,9 @@
-"""Email a company's invoice PDF straight from the PDF Generation page.
+"""Email a company's invoice PDF from the PDF Generation page.
 
-The PDF is produced by the existing ``views.download_pdf`` view, so the email
-attachment is byte-for-byte the same file as "Download PDF" - no SQL or PDF
-layout is duplicated here.
-
-Mail settings come from environment variables (see settings.py). When no SMTP
-password is configured, Django's file backend is used instead and each email is
-written to ``sent_emails/`` as an .eml file - handy for demos and testing.
+The attachment is built with the same invoice_data and generate_pdf calls as
+Download PDF, so it is identical to the downloaded file. Mail settings come
+from environment variables (see settings.py); without an SMTP password, Django's
+file backend writes each email to sent_emails/ instead.
 """
 import json
 
@@ -14,22 +11,22 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.mail import EmailMessage
 from django.core.validators import validate_email
-from django.http import HttpRequest, JsonResponse, QueryDict
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 
-from .views import custom_login_required, download_pdf
+from .emailPDF import generate_pdf
+from .views import custom_login_required, invoice_data
 
 
 def _render_invoice_pdf(company_code):
-    """Call the existing download view and return (pdf_bytes, filename) or an error."""
-    req = HttpRequest()
-    req.method = "GET"
-    req.GET = QueryDict(mutable=True)
-    req.GET["company_code"] = company_code
-    resp = download_pdf(req)
-    if resp.status_code != 200 or resp.get("Content-Type") != "application/pdf":
-        return None, None, resp.content.decode(errors="ignore") or "Could not generate the invoice."
-    return resp.content, f"Invoice_{company_code}.pdf", None
+    """Return (pdf_bytes, filename, error)."""
+    try:
+        data, error, _ = invoice_data(company_code)
+        if error:
+            return None, None, error
+        return generate_pdf(**data), f"Invoice_{company_code}.pdf", None
+    except Exception as exc:
+        return None, None, f"Could not generate the invoice: {exc}"
 
 
 @custom_login_required

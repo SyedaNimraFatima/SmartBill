@@ -9,7 +9,7 @@
 
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'css/all.min.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 
     <style>
         :root {
@@ -2273,50 +2273,6 @@
     }
 }
 
-  // Utility to clear form if needed
-  function clearAddForm() {
-    document.getElementById('addCompanyForm').reset();
-    toggleRateFields(''); // Hide all sub-fields
-  }
-
-// ✅ Show Form (Add or Update)
-function parseRateString(rateString) {
-    // Check if rate contains transaction and percentage info (fixed rate per transaction)
-    if (rateString.includes('Rs./transaction') && rateString.includes('% of total')) {
-        const matches = rateString.match(/(\d+(?:\.\d+)?)\s*Rs\.\/transaction\s*&\s*(\d+(?:\.\d+)?)\s*%/);
-        if (matches) {
-            return {
-                rate_type: 'fixed',
-                fixed_rate_type: 'per_transaction',
-                charges_per_transaction: matches[1],
-                charges_percentage: matches[2],
-            };
-        }
-    }
-    // Check if rate contains throughput conditions
-    else if (rateString.includes('Rs./transaction') && rateString.includes('&')) {
-        const matches = rateString.match(/(\d+(?:\.\d+)?)\s*Rs\.\/transaction\s*([<>=]+)\s*(\d+(?:\.\d+)?)\s*&\s*(\d+(?:\.\d+)?)\s*%/);
-        if (matches) {
-            return {
-                rate_type: 'fixed',
-                fixed_rate_type: 'throughput',
-                charges_per_transaction_throughput: matches[1],
-                condition: matches[2],
-                upto_amount: matches[3],
-                charges_percentage_second: matches[4],
-            };
-        }
-    }
-    // Fallback for unexpected formats (treat as not fixed)
-    else {
-        console.warn('Unrecognized rate format:', rateString);
-        return {
-            rate_type: 'not_fixed',
-            dynamic_rate: rateString || '',
-        };
-    }
-}
-
 // Search Clear Function
 function clearSearch() {
     document.getElementById('searchInput').value = '';
@@ -2484,30 +2440,6 @@ document.getElementById('updateCompanyForm').addEventListener('submit', function
 
 //Search
 let debounceTimer;
-function debouncedSearchCompanies(event) {
-    const searchQuery = document.getElementById('searchInput').value.trim();
-
-    // Trigger search immediately if the user presses Enter
-    if (event.key === 'Enter') {
-        searchCompanies(searchQuery);
-        return;
-    }
-
-    // Debounce logic: Delay search execution while typing
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => searchCompanies(searchQuery), 800);
-}
-
-function searchCompanies(query) {
-    const url = new URL(window.location.href);
-
-    // Update the URL only if the query changes
-    if (url.searchParams.get('search') !== query) {
-        url.searchParams.set('search', query); // Update the search query in the URL
-        url.searchParams.set('page', 1); // Reset to the first page
-        window.location.href = url.toString(); // Redirect to the updated URL
-    }
-}
 
 // Show error modal with custom message
 function showErrorModal(message) {
@@ -2522,18 +2454,6 @@ function showErrorModal(message) {
         }, 10);
         document.body.style.overflow = 'hidden';
     }
-}
-
-// Close error modal
-function closeErrorModal() {
-    const modal = document.getElementById('errorModal');
-    modal.classList.remove('show');
-    
-    // Wait for animation to complete before hiding
-    setTimeout(() => {
-        modal.style.display = 'none';
-        document.body.style.overflow = 'auto';
-    }, 200);
 }
 
 let currentSort = 'asc'; // Default sort order
@@ -2685,29 +2605,6 @@ function toggleUpdateFixedSubFields(subType) {
   }
 }
 
-function changeItemsPerPage(pageSize) {
-    const url = new URL(window.location.href);
-    url.searchParams.set('page_size', pageSize);
-    url.searchParams.set('page', 1); // Reset to the first page
-    window.location.href = url.toString();
-}
-
-function navigateToPage(page) {
-    const urlParams = new URLSearchParams(window.location.search);
-    urlParams.set('page', page);
-
-    // Preserve other parameters
-    urlParams.set('page_size', urlParams.get('page_size') || '15');
-    if (urlParams.has('search')) {
-        urlParams.set('search', urlParams.get('search'));
-    }
-    if (urlParams.has('status')) {
-        urlParams.set('status', urlParams.get('status'));
-    }
-
-    window.location.search = urlParams.toString();
-}
-
 function changePageSize(value) {
     const urlParams = new URLSearchParams(window.location.search);
     urlParams.set('page_size', value);
@@ -2749,7 +2646,7 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
     const products = document.getElementById('add_products').value.trim().split(',').map(p => p.trim()); // Convert to array
     const pkrAcNo = document.getElementById('add_pkr_account_number').value.trim();
 
-    // ✅ 1. Ensure Co_code is unique for company name and address
+    // 1. Ensure Co_code is unique for company name and address
     for (let company of existingCompanies) {
         if (company.co_code === companyCode) {
             if (company.company_name !== companyName) {
@@ -2763,14 +2660,14 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
         }
     }
 
-    // ✅ 2. Ensure unique product names for a Co_code
+    // 2. Ensure unique product names for a Co_code
     let uniqueProducts = new Set(products);
     if (uniqueProducts.size !== products.length) {
         alert("Error: Duplicate products are not allowed for the same company.");
         return;
     }
 
-    // ✅ 3. Ensure one branch code per Co_code
+    // 3. Ensure one branch code per Co_code
     for (let company of existingCompanies) {
         if (company.co_code === companyCode && company.branch_code !== branchCode) {
             alert("Error: A different branch code is already assigned to this company.");
@@ -2778,7 +2675,7 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
         }
     }
 
-    // ✅ 4. Ensure one debit account per Co_code
+    // 4. Ensure one debit account per Co_code
     for (let company of existingCompanies) {
         if (company.co_code === companyCode && company.debit_ac_no !== debitAcNo) {
             alert("Error: A different debit account number is already assigned to this company.");
@@ -2786,7 +2683,7 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
         }
     }
 
-    // ✅ 5. Validate Credit Account Number based on Product Type
+    // 5. Validate Credit Account Number based on Product Type
     const validCreditAccounts = {
         'IBFT': 'PL55597',
         'BCHQ': 'PL52032',
@@ -2801,18 +2698,18 @@ document.getElementById('addCompanyForm').addEventListener('submit', function(ev
         }
     }
 
-    // ✅ 6. Validate PKR Account Number format
+    // 6. Validate PKR Account Number format
     const expectedPkrAcNo = `PKR17237${branchCode.padStart(4, '0')}`;
     if (pkrAcNo !== expectedPkrAcNo) {
         alert(`Error: Invalid PKR Account Number. It should be "${expectedPkrAcNo}".`);
         return;
     }
 
-    // ✅ All checks passed: save via fetch (shows success message, then reloads)
+    // All checks passed: save via fetch (shows success message, then reloads)
     submitAddForm(event);
 });
 
-// 🔄 Auto-populate PKR Account Number when Branch Code is entered
+// Auto-populate PKR Account Number when Branch Code is entered
 document.getElementById('add_branch_code').addEventListener('input', function() {
     const branchCode = this.value.trim();
     if (branchCode) {
@@ -2820,7 +2717,7 @@ document.getElementById('add_branch_code').addEventListener('input', function() 
     }
 });
 
-// 🔄 Auto-populate Credit Account Number based on Product Selection
+// Auto-populate Credit Account Number based on Product Selection
 document.getElementById('add_products').addEventListener('input', function() {
     const products = this.value.trim().split(',').map(p => p.trim()); // Convert input to array
     const creditAcNoField = document.getElementById('add_credit_account_number');
@@ -2864,16 +2761,6 @@ window.addEventListener('click', function(event) {
         closeModal();
     }
 });
-
-// Reset Form and Progress
-function resetForm() {
-    document.getElementById('bulkImportForm').reset();
-    document.getElementById('uploadProgress').style.display = 'none';
-    document.getElementById('progressBar').style.width = '0%';
-    document.getElementById('progressBar').innerText = '0%';
-    document.getElementById('uploadStatus').style.display = 'none';
-    document.getElementById('downloadErrorReportBtn').style.display = 'none';
-}
 
 // Handle File Upload
 document.getElementById('submitUpload').addEventListener('click', function () {
@@ -3024,23 +2911,6 @@ function loadBranches() {
             });
         })
         .catch(error => console.error('Error loading branches:', error));
-}
-
-// Filter Branches by Search Input
-function filterBranches() {
-    const searchValue = document.getElementById('branchSearch').value.toLowerCase();
-    const rows = document.querySelectorAll('#branchTableBody tr');
-
-    rows.forEach(row => {
-        const branchCode = row.cells[0].textContent.toLowerCase();
-        const branchName = row.cells[1].textContent.toLowerCase();
-
-        if (branchCode.includes(searchValue) || branchName.includes(searchValue)) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
 }
 
 // Edit Branch
