@@ -320,12 +320,4 @@ The email dialog has a Draft with AI button, which drafts the message with the l
 
 © 2026 Nimra Fatima. All rights reserved.
 
-This code is shared for viewing and evaluation only. It may not be copied, modified, distributed or used, in whole or in part, without my prior written permission. To request permission, email inimrasyed@gmail.com. Full terms are in [`LICENSE`](LICENSE).
-
----
-
-## Contact
-
-Nimra Fatima
-inimrasyed@gmail.com
-GitHub: [SyedaNimraFatima](https://github.com/SyedaNimraFatima)
+Full terms are in [`LICENSE`](LICENSE).
