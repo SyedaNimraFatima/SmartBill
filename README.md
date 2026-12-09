@@ -18,7 +18,6 @@ SmartBill is a Django and PostgreSQL application that automates transaction-char
 - [Emailing Invoices](#emailing-invoices)
 - [Limitations and Future Work](#limitations-and-future-work)
 - [Licence](#licence)
-- [Contact](#contact)
 
 ---
 
